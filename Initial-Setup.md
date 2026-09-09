@@ -50,8 +50,8 @@ Check the connection at any time with `wifi`:
 FDC-SDS-ESP32> wifi
 WiFi:  enabled
 SSID:  MyNetwork
-State: connected  IP 192.168.1.50  RSSI -55 dBm
-AP:    a1:b2:c3:d4:e5:f6
+State: connected  IP 192.168.1.50
+AP:    a1:b2:c3:d4:e5:f6  RSSI -55 dBm
 ```
 
 `AP:` is the MAC of the access point it associated with. If several access points share

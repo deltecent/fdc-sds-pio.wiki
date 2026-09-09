@@ -21,14 +21,14 @@ Check status at any time:
 FDC-SDS-ESP32> wifi
 WiFi:  enabled
 SSID:  MyNetwork
-State: connected  IP 192.168.1.50  RSSI -55 dBm
-AP:    a1:b2:c3:d4:e5:f6
+State: connected  IP 192.168.1.50
+AP:    a1:b2:c3:d4:e5:f6  RSSI -55 dBm
 ```
 
-`wifi off` disables the radio; `wifi on` re-enables it. `RSSI` is the signal
-strength in dBm (closer to zero is stronger; roughly −30 excellent, −67 solid, below
-−80 marginal), and `AP:` is the MAC (BSSID) of the access point the board is currently
-associated with.
+`wifi off` disables the radio; `wifi on` re-enables it. On the `AP:` line, the MAC is
+the BSSID of the access point the board is currently associated with, and `RSSI` is its
+signal strength in dBm (closer to zero is stronger; roughly −30 excellent, −67 solid,
+below −80 marginal).
 
 > **RSSI wanders even when nothing moves.** A 10–15 dB swing between successive `wifi`
 > readings is normal — it reflects multipath, interference on the 2.4 GHz band, and the
