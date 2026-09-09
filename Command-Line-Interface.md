@@ -34,6 +34,7 @@ invalid argument still prints a short `usage:` line.)
 | `exec` | `run` | `<file>` | Run a batch file of commands |
 | `stats` | &nbsp; | &nbsp; | Show FDC+ link statistics |
 | `clear` | &nbsp; | &nbsp; | Zero the FDC+ statistics |
+| `diag` | &nbsp; | &nbsp; | Print a full status report (version, config, WiFi, SD, drives, stats) to copy into a support email |
 | `loopback` | `lb` | &nbsp; | FDC+ serial loopback self-test |
 | `wifi` | &nbsp; | `[on\|off]` | Show WiFi status, or enable / disable WiFi |
 | `ssid` | &nbsp; | `[ssid]` | Show / set the WiFi SSID |
@@ -316,6 +317,67 @@ FDC-SDS-ESP32> loopback
 loopback: jumper FDC+ TX<->RX, sending 256-byte pattern...
 loopback OK: 256/256 bytes matched
 ```
+
+`diag` — print one self-contained status report. It gathers everything the individual
+commands show — firmware and hardware, the saved (NVS) configuration, WiFi, the SD card
+and whether an `autoexec.bat` is present, the mount table, and the FDC+ counters — into a
+single block meant to be **copied out of the console and pasted into a support email**. It
+changes nothing, and never prints a password (only whether one is set):
+
+```
+FDC-SDS-ESP32> diag
+==== FDC+ Serial Disk Server diagnostics ====
+Firmware:  ESP32 FDC+ Serial Disk Server 1.0.2
+ESP-IDF:   5.4.0
+Chip:      ESP32 rev v3.1, 2 core(s)
+MAC:       a1:b2:c3:d4:e5:f6
+Uptime:    0d 01:23:45
+Free heap: 94636 bytes (min 91692 since boot)
+Last boot: power-on
+Time:      Wed 2026-09-09 14:32:07 PDT
+
+-- Configuration (NVS) --
+Saved:     yes
+Hostname:  FDC-SDS-ESP32
+FDC+ baud: 403200
+Log level: warn
+Timezone:  PST8PDT,M3.2.0,M11.1.0
+FTP user:  fdc (password set)
+OTA repo:  deltecent/fdc-sds-pio
+
+-- WiFi --
+WiFi:      enabled
+SSID:      MyNetwork (password set)
+State:     connected  IP 192.168.1.50
+AP:        a1:b2:c3:d4:e5:f6  RSSI -55 dBm
+mDNS:      FDC-SDS-ESP32.local
+
+-- SD card --
+SD card:   present
+autoexec.bat: none
+
+-- Drives --
+0: cpm22b23-56k.dsk (337664 bytes)
+1: (empty)
+2: (empty)
+3: (empty)
+
+-- FDC+ link --
+Link:      403200 baud
+STAT 386  READ 42  WRIT 0  not-rdy 0  csum-err 0  timeout 0  unknown 0
+Last op:   STAT sel=0 map=0x0001
+==== end diagnostics ====
+```
+
+A few lines are worth knowing when you read a report:
+
+- **`Last boot`** is why the board last reset — `power-on`, `software (reboot/update)`
+  after a `reboot` or firmware update, or `brownout (power dip)` / `panic / exception` if
+  something went wrong.
+- **`Saved: NO - unsaved changes`** means the person edited settings but never ran `save`,
+  so what you see will not survive a reboot.
+- **`SSID ... (password set)`** and **`FTP user ... (password set)`** confirm a credential
+  is stored without revealing it; `unset` means it is blank.
 
 ### WiFi and network
 
