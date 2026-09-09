@@ -98,8 +98,8 @@ drive 0: cpm22b23-56k.dsk
 * FDC-SDS-ESP32> mount 1 games.dsk
 drive 1: games.dsk
 * FDC-SDS-ESP32> mount
-0: cpm22b23-56k.dsk (327680 bytes)
-1: games.dsk (327680 bytes)
+0: cpm22b23-56k.dsk (337664 bytes)
+1: games.dsk (337664 bytes)
 2: (empty)
 3: (empty)
 ```

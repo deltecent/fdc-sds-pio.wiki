@@ -126,9 +126,9 @@ Goodbye
 
 ```
 FDC-SDS-ESP32> dir *.dsk
-    327680  cpm22b23-56k.dsk
-    327680  games.dsk
-2 file(s), 655360 bytes
+    337664  cpm22b23-56k.dsk
+    337664  games.dsk
+2 file(s), 675328 bytes
 ```
 
 `dir tnfs://<host>/<path>` — list a directory on a TNFS server (a trailing `/` marks a
@@ -154,7 +154,7 @@ mount 1 games.dsk
 
 ```
 FDC-SDS-ESP32> copy tnfs://myserver/disks/cpm3.dsk cpm3.dsk
-copied 327680 bytes
+copied 337664 bytes
 ```
 
 `rename` (alias `mv`) and `delete` (alias `rm`):
@@ -173,12 +173,12 @@ image (a local file or a `tnfs://` URL):
 
 ```
 FDC-SDS-ESP32> mount
-0: cpm22b23-56k.dsk (327680 bytes)
+0: cpm22b23-56k.dsk (337664 bytes)
 1: (empty)
 2: (empty)
 3: (empty)
 FDC-SDS-ESP32> mount 1 games.dsk
-drive 1: games.dsk (327680 bytes)
+drive 1: games.dsk (337664 bytes)
 ```
 
 `unmount` (alias `umount`) — free a drive:
@@ -188,14 +188,33 @@ FDC-SDS-ESP32> unmount 1
 drive 1 unmounted
 ```
 
-`dump` — hex-dump the current track buffer for a drive:
+`dump [drive [track [len]]]` — hex-dump a track buffer. With no arguments it shows the
+current buffer; given a drive it reads that track first. Defaults are drive 0, track 0,
+and **256 bytes**. For example, `dump 0` on a CP/M disk shows the boot track:
 
 ```
 FDC-SDS-ESP32> dump 0
-drive 0 track 0, 137 bytes:
-0000  e5 e5 e5 e5 e5 e5 e5 e5  e5 e5 e5 e5 e5 e5 e5 e5  ................
-...
+drive 0 track 0, 256 bytes:
+00000000: 80 00 01 f3 31 00 b1 3e 80 d3 08 3e 00 d3 08 db  ....1..>...>....
+00000010: 08 e6 08 c2 04 00 3e 04 d3 09 db 08 e6 02 c2 17  ......>.........
+00000020: 00 db 08 e6 40 ca 2c 00 3e 02 d3 09 c3 17 00 01  ....@.,.>.......
+00000030: 03 3d 21 00 b1 af 32 e5 00 22 e7 00 79 32 e6 00  .=!...2.."..y2..
+00000040: c5 cd 58 00 c1 c2 00 00 05 ca 00 c7 0c 3e 20 91  ..X..........> .
+00000050: c2 36 00 4f 3a e5 00 3c c3 33 00 cd 71 00 21 e6  .6.O:..<.3..q.!.
+00000060: 00 56 14 1e 04 2a e7 00 06 80 1a 77 23 13 05 c2  .V...*.....w#...
+00000070: 67 00 fb c9 3a e5 00 21 e4 00 be c8 77 da 81 00  g...:..!....w...
+00000080: 3e 01 d3 ff 8d 00 00 00 00 80 00 01 09 21 00 20  >............!. 
+00000090: 74 25 c2 84 00 1e 20 cd a3 00 7e b7 ca 8b 00 e5  t%.... ...~.....
+000000a0: 23 cd b0 00 e1 c2 8b 00 af 77 1d c2 8b 00 c9 db  #........w......
+000000b0: 09 1f da a3 00 e6 1f 67 24 2e 00 c9 e5 01 85 01  .......g$.......
+000000c0: db 08 b7 fa b4 00 db 0a 77 80 47 23 0d ca ce 00  ........w.G#....
+000000d0: db 0a 77 80 47 23 0d c2 b4 00 2b 96 96 2b 46 e1  ..w.G#....+..+F.
+000000e0: 04 c0 4e 91 23 96 23 96 c0 3a e5 00 f6 80 b9 c9  ..N.#.#..:......
+000000f0: ff 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
 ```
+
+Read a specific track and length with `dump <drive> <track> <len>`, e.g.
+`dump 0 1 4096`.
 
 ### FDC+ link and diagnostics
 
@@ -216,7 +235,7 @@ unsupported baud; use one of:
   9600 19200 38400 57600 76800 115200 230400 403200 460800
 ```
 
-`stats` — show link counters; `clear` zeroes them:
+`stats` — show FDC+ link counters; `clear` zeroes them:
 
 ```
 FDC-SDS-ESP32> stats
@@ -228,10 +247,27 @@ FDC+ link: 403200 baud
   csum-err 0
   timeout  0
   unknown  0
-  last     READ d0 t01
+  last     STAT sel=0 map=0x0003
 FDC-SDS-ESP32> clear
 statistics cleared
 ```
+
+The fields:
+
+| Field | Meaning |
+| --- | --- |
+| `FDC+ link` | The baud rate currently programmed on the FDC+ serial link. |
+| `STAT` | `STAT` commands answered (the FDC polls this continuously to read the drive-mount bitmap). |
+| `READ` | `READ` commands that returned track data. |
+| `WRIT` | `WRIT` commands accepted — write data received and the `WSTA` acknowledgement sent. |
+| `not-rdy` | `READ`/`WRIT` addressed to an unmounted or out-of-range drive. |
+| `csum-err` | Command-block or write-data blocks that failed their checksum. |
+| `timeout` | Incomplete command or data blocks (the receiver flushed and resynced). |
+| `unknown` | Unrecognized 4-byte command mnemonics on the link. |
+| `last` | The most recent FDC operation and its outcome, e.g. `STAT sel=0 map=0x0003` or `READ d0 t1 len4096 ok`. |
+
+A steadily climbing `STAT` with the blue LED flashing means the link is healthy; rising
+`csum-err` or `timeout` points to a baud mismatch or cabling problem (try `loopback`).
 
 `loopback` (alias `lb`) — serial self-test (jumper FDC+ TX↔RX first):
 

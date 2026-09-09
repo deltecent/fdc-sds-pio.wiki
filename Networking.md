@@ -108,7 +108,7 @@ server on your network. Mount a remote image by URL:
 
 ```
 * FDC-SDS-ESP32> mount 2 tnfs://myserver/disks/cpm3.dsk
-drive 2: tnfs://myserver/disks/cpm3.dsk (327680 bytes)
+drive 2: tnfs://myserver/disks/cpm3.dsk (337664 bytes)
 ```
 
 A remote mount is saved like any other drive and re-opens automatically when WiFi
