@@ -44,6 +44,19 @@ SSID set to MyNetwork
 
 The leading `*` in the prompt means the configuration has unsaved changes.
 
+> **First time you enable WiFi after flashing, you may see PHY calibration warnings** —
+> for example:
+>
+> ```
+> W (266366) phy_init: failed to load RF calibration data (0x1102), falling back to full calibration
+> W (266436) phy_init: saving new calibration data because of checksum failure, mode(2)
+> ```
+>
+> These are **normal and expected**, not a fault. A full-erase flash clears the radio's
+> stored RF calibration, so on the first bring-up the driver finds none (`0x1102` =
+> not-found), recalibrates once, and saves the result. They appear only on this first
+> WiFi enable and not on later boots; WiFi still connects normally.
+
 Check the connection at any time with `wifi`:
 
 ```

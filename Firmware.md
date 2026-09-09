@@ -100,6 +100,13 @@ Useful options:
 > credentials, host name, timezone, mounted drives) for a clean factory install — pass
 > `--keep-config` to keep them.
 
+> After a full erase, the **first** time you enable WiFi the log shows one-time PHY/RF
+> calibration warnings (`failed to load RF calibration data (0x1102), falling back to
+> full calibration`, then `saving new calibration data`). This is expected, not a fault:
+> the erase cleared the stored calibration, so the radio recalibrates once and saves it,
+> and the warnings do not return on later boots. See
+> [Initial Setup → Connect to WiFi](Initial-Setup#3-connect-to-wifi-optional).
+
 If auto-detect can't find the board, plug it in (some boards need you to hold **BOOT**
 while connecting), run `--list` to see the ports, and pass the right one with `--port`.
 
