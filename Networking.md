@@ -57,6 +57,12 @@ FDC-SDS-ESP32> wifi on
 It will rescan and reconnect to whichever AP is strongest at that moment, and `AP:`
 will update to match.
 
+Because the choice is based on a single scan, it can occasionally miss the nearest AP
+and land on a weaker one — you'll notice an unexpectedly low RSSI. This is most likely
+right after a fresh flash, while the radio's RF calibration is still settling (see
+**[Initial Setup → Connect to WiFi](Initial-Setup#3-connect-to-wifi-optional)**). Just
+cycle `wifi off` / `wifi on` again; the next scan usually picks the nearest AP.
+
 > On the 2.4 GHz band the other same-SSID APs are usually on the same or overlapping
 > channels, so their traffic shows up as co-channel interference. This is a common
 > reason RSSI looks lower or bounces more in a multi-AP house than a single-AP one — the
