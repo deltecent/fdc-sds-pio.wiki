@@ -1,0 +1,119 @@
+Connecting the board to WiFi unlocks the network console, FTP file transfer, NTP time,
+and remote disk images over TNFS. All of it is optional — the server works fully over
+USB serial alone.
+
+## WiFi (station mode)
+
+The board joins your existing WiFi network as a client (station mode); it does not run
+an access point. Set credentials, enable WiFi, then save:
+
+```
+FDC-SDS-ESP32> ssid MyNetwork
+SSID set to MyNetwork
+* FDC-SDS-ESP32> pass MySecret
+* FDC-SDS-ESP32> wifi on
+* FDC-SDS-ESP32> save
+```
+
+Check status at any time:
+
+```
+FDC-SDS-ESP32> wifi
+WiFi:  enabled
+SSID:  MyNetwork
+State: connected  IP 192.168.1.50  RSSI -55 dBm
+```
+
+`wifi off` disables the radio; `wifi on` re-enables it.
+
+## mDNS
+
+Once connected, the device advertises itself over mDNS as **`<hostname>.local`**
+(default `FDC-SDS-ESP32.local`), so you can reach it by name without knowing its IP.
+Change the name with `hostname` — it updates the prompt, the mDNS name, and the FTP
+hostname together:
+
+```
+* FDC-SDS-ESP32> hostname altair-disk
+hostname set to altair-disk
+```
+
+## Network console
+
+The command line is served over raw TCP on **port 23**. Connect with `nc` or `telnet`:
+
+```
+nc FDC-SDS-ESP32.local 23
+```
+
+This is a raw-TCP console, not a Telnet server — stray Telnet IAC negotiation bytes
+are silently dropped so a `telnet` client still works. Use `logout` (or `exit`) to
+disconnect a network session; the USB serial console is always available.
+
+## Time and timezone
+
+When WiFi is up, the clock is set automatically over NTP. Show it with `time` (alias
+`date`):
+
+```
+FDC-SDS-ESP32> time
+2026-09-09 14:32:07 PDT
+```
+
+Set your timezone with `tz`. `tz ?` lists the built-in US zones:
+
+```
+FDC-SDS-ESP32> tz ?
+UTC Eastern Central Mountain Arizona Pacific Alaska Hawaii
+FDC-SDS-ESP32> tz Pacific
+```
+
+The timezone is saved with `save` and restored at boot. Before NTP has synced (or with
+WiFi off) `time` reports that the clock is not yet set.
+
+## FTP server
+
+With WiFi up, an FTP server runs on the standard port so you can upload `.dsk` images
+straight to the SD card. The default login is **`fdc` / `fdc`**; change it with
+`ftpuser` and `ftppass`:
+
+```
+* FDC-SDS-ESP32> ftpuser patrick
+* FDC-SDS-ESP32> ftppass hunter2
+* FDC-SDS-ESP32> save
+```
+
+> **One connection at a time.** The FTP server accepts a single connection. If your
+> client opens multiple simultaneous connections it will likely fail. Set the client
+> to use one connection:
+>
+> - **FileZilla:** Site Manager → Transfer Settings → *Limit number of simultaneous
+>   connections* → **1**.
+> - **WinSCP:** set *Maximal number of transfers at the same time* to **1** and
+>   disable *Use multiple connections for single transfer*.
+
+## Remote disk images over TNFS
+
+Instead of copying images to the SD card, you can serve them directly from a
+[TNFS](https://github.com/FujiNetWIFI/spectranet/blob/master/tnfs/tnfs-protocol.md)
+server on your network. Mount a remote image by URL:
+
+```
+* FDC-SDS-ESP32> mount 2 tnfs://myserver/disks/cpm3.dsk
+drive 2: tnfs://myserver/disks/cpm3.dsk (327680 bytes)
+```
+
+A remote mount is saved like any other drive and re-opens automatically when WiFi
+reconnects after a reboot. If WiFi is down when you mount it, the drive is deferred:
+
+```
+* FDC-SDS-ESP32> mount 2 tnfs://myserver/disks/cpm3.dsk
+drive 2: tnfs://myserver/disks/cpm3.dsk (will mount when WiFi connects)
+```
+
+You can also browse a TNFS directory and copy files between TNFS and the SD card:
+
+```
+FDC-SDS-ESP32> dir tnfs://myserver/disks
+FDC-SDS-ESP32> copy tnfs://myserver/disks/cpm3.dsk cpm3.dsk
+```
