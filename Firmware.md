@@ -66,9 +66,42 @@ in one file) at
 [`ota/merged.bin`](https://github.com/deltecent/fdc-sds-pio/raw/master/ota/merged.bin).
 Flash it at offset **`0x0`**. No build or toolchain is required.
 
-> The merged image contains **no NVS partition**, so flashing it does not erase saved
-> settings. That is what you want for a plain (re)install. When *migrating from the
-> Arduino firmware*, erase first — see [below](#migrating-from-the-arduino-firmware).
+> The merged image contains **no NVS partition**, so writing it alone does not erase
+> saved settings. When *migrating from the Arduino firmware*, erase first — see
+> [below](#migrating-from-the-arduino-firmware).
+
+### Bundled flasher script (recommended, any platform)
+
+The repository ships a self-contained flasher at
+[`tools/flasher.py`](https://github.com/deltecent/fdc-sds-pio/blob/master/tools/flasher.py).
+It auto-detects the board's serial port, erases the flash, and writes `ota/merged.bin`
+at `0x0` — the cross-platform equivalent of the Flash Download Tool. It needs **only
+Python 3**: esptool and pyserial are bundled under `tools/vendor/`, so there is nothing
+to `pip install` and no toolchain.
+
+```
+git clone https://github.com/deltecent/fdc-sds-pio.git
+cd fdc-sds-pio
+python3 tools/flasher.py
+```
+
+It prints the port, image, and size and asks for confirmation before writing anything.
+Useful options:
+
+| Option | Effect |
+| --- | --- |
+| `--list` | list serial ports (marks the one that looks like the board) and exit |
+| `--probe` | identify the chip over USB (read-only) and exit |
+| `--port <PORT>` | flash a specific port instead of auto-detecting |
+| `--keep-config` | reinstall the firmware but **preserve** saved WiFi/host/timezone/drives |
+| `--yes` | skip the confirmation prompt |
+
+> By default the script performs a **full erase**, clearing saved settings (WiFi
+> credentials, host name, timezone, mounted drives) for a clean factory install — pass
+> `--keep-config` to keep them.
+
+If auto-detect can't find the board, plug it in (some boards need you to hold **BOOT**
+while connecting), run `--list` to see the ports, and pass the right one with `--port`.
 
 ### Espressif Flash Download Tool (Windows)
 
@@ -80,7 +113,10 @@ Flash it at offset **`0x0`**. No build or toolchain is required.
 4. Select your **COM port** and set **SPEED** to `921600`.
 5. Press **START**.
 
-### esptool (any platform)
+### esptool directly (manual fallback, any platform)
+
+If you would rather not use the bundled script — or already have esptool installed
+(`pip install esptool`) — flash the merged image yourself:
 
 ```
 esptool.py --chip esp32 --port <PORT> --baud 921600 write_flash 0x0 merged.bin
@@ -170,12 +206,19 @@ table, and app together. **Erase the flash first** to clear the old Arduino
 configuration from NVS (the merged image carries no NVS partition, so it won't clear it
 for you).
 
-Easiest — the prebuilt image with the Flash Download Tool (Windows): press **ERASE**,
-then flash
+Easiest — the [bundled flasher](#bundled-flasher-script-recommended-any-platform),
+which erases by default:
+
+```
+python3 tools/flasher.py
+```
+
+Or the prebuilt image with the Flash Download Tool (Windows): press **ERASE**, then
+flash
 [`ota/merged.bin`](https://github.com/deltecent/fdc-sds-pio/raw/master/ota/merged.bin)
 at **`0x0`** (see [above](#installing-a-prebuilt-image-no-toolchain)).
 
-With esptool:
+With esptool directly:
 
 ```
 esptool.py --chip esp32 --port <PORT> erase_flash
