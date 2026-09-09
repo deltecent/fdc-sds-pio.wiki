@@ -341,7 +341,7 @@ Saved:     yes
 Hostname:  FDC-SDS-ESP32
 FDC+ baud: 403200
 Log level: warn
-Timezone:  PST8PDT,M3.2.0,M11.1.0
+Timezone:  PST8PDT
 FTP user:  fdc (password set)
 OTA repo:  deltecent/fdc-sds-pio
 
@@ -436,15 +436,15 @@ string. A change applies immediately.
 usage: tz [<zone>]          (with no zone, shows the current setting)
 zones (name -> POSIX TZ):
   UTC       UTC0
-  Eastern   EST5EDT,M3.2.0,M11.1.0
-  Central   CST6CDT,M3.2.0,M11.1.0
-  Mountain  MST7MDT,M3.2.0,M11.1.0
+  Eastern   EST5EDT
+  Central   CST6CDT
+  Mountain  MST7MDT
   Arizona   MST7
-  Pacific   PST8PDT,M3.2.0,M11.1.0
-  Alaska    AKST9AKDT,M3.2.0,M11.1.0
+  Pacific   PST8PDT
+  Alaska    AKST9AKDT
   Hawaii    HST10
 FDC-SDS-ESP32> tz Pacific
-timezone set to PST8PDT,M3.2.0,M11.1.0
+timezone set to PST8PDT
 ```
 
 ### Firmware and configuration
