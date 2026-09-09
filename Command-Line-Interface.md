@@ -10,13 +10,19 @@ Commands accept **unique prefixes** — `ver` runs `version`, `loop` runs `loopb
 and the aliases shown below. The prompt is the host name; a leading `* ` means the
 configuration has unsaved edits. Run `save` to persist changes to NVS.
 
+Type `help` for the command list (alphabetical), or `help <command>` — the `?` alias
+works too, so `? mount` is the same — for one command's full help: what it does, its
+usage, and its valid arguments, including the baud rates, log levels, and timezones each
+accepts. You never have to guess an argument; `help` lists the valid values. (Entering an
+invalid argument still prints a short `usage:` line.)
+
 ## Command list
 
 | Command | Alias | Parameters | Description |
 | --- | --- | --- | --- |
-| `help` | `?` | `[command]` | List commands, or show help for one command |
+| `help` | `?` | `[command]` | List commands, or show full help for one command |
 | `version` | &nbsp; | &nbsp; | Show the firmware version |
-| `baud` | &nbsp; | `[rate]` | Show / set the FDC+ link baud rate (must match the FDC+; 403200 is the high-speed rate) |
+| `baud` | &nbsp; | `[rate]` | Show / set the baud rate of the FDC+ serial link — not the USB console (the FDC+ S-100 board must match; 403200 is the high-speed rate) |
 | `dir` | `ls` | `[spec \| tnfs://url]` | List files on the SD card (e.g. `dir *.dsk`) or a TNFS directory |
 | `type` | `cat` | `<file>` | Print a text file |
 | `copy` | `cp` | `<src> <dst>` | Copy a file (SD ↔ SD, or to/from `tnfs://`) |
@@ -36,7 +42,7 @@ configuration has unsaved edits. Run `save` to persist changes to NVS.
 | `ftpuser` | &nbsp; | `<user>` | Set the FTP username |
 | `ftppass` | &nbsp; | `<pass>` | Set the FTP password |
 | `time` | `date` | &nbsp; | Show the current time (set over NTP when WiFi is up) |
-| `tz` | &nbsp; | `[zone]` | Show / set the timezone (`tz ?` lists US zones) |
+| `tz` | &nbsp; | `[zone]` | Show / set the timezone (`help tz` lists the US zones) |
 | `update` | &nbsp; | `[local\|ota]` | Firmware update status, or install from SD / network |
 | `log` | &nbsp; | `[level]` | Show / set the console log level |
 | `save` | `write` | &nbsp; | Persist the configuration to NVS |
@@ -94,24 +100,42 @@ there are unsaved changes.
 
 ### General
 
-`help` — list commands; `help <cmd>` shows one command's help line:
+`help` — list every command (alphabetically) with a one-line summary:
 
 ```
 FDC-SDS-ESP32> help
 Commands:
-  help             Show command help
-  version          Show firmware version
-  baud             Set FDC+ baud rate
+  baud             Show or set the FDC+ link speed
+  clear            Reset FDC+ statistics to zero
+  copy/cp          Copy a file (SD or TNFS)
   ...
+  wifi             Show WiFi status, or turn it on/off
+  wipe             Erase saved settings; restore defaults
+
+Type 'help <command>' for full help on one command.
+```
+
+`help <command>` (or the `?` alias) shows that command's full help — a description, its
+usage, and its valid arguments. For commands with a fixed set of values, that set is
+listed, so you never have to enter a bad argument to discover the valid ones:
+
+```
 FDC-SDS-ESP32> help baud
-baud - Set FDC+ baud rate
+baud - Show or set the FDC+ link speed
+
+Sets the speed of the serial link to the FDC+ board - not this USB console,
+which is unaffected. The FDC+ S-100 board must be set to the same rate or the
+two cannot talk. A new rate applies immediately; run 'save' to keep it across
+reboots.
+usage: baud [<rate>]        (with no rate, shows the current speed)
+valid rates: 9600 19200 38400 57600 76800 115200 230400 403200 460800
 ```
 
 `version` — show the firmware version:
 
 ```
 FDC-SDS-ESP32> version
-ESP32 FDC+ Serial Disk Server 1.0.1
+ESP32 FDC+ Serial Disk Server 1.0.2
 ```
 
 `reboot` — clean shutdown and restart:
@@ -121,11 +145,19 @@ FDC-SDS-ESP32> reboot
 Rebooting...
 ```
 
-`logout` (alias `exit`) — disconnect a network client (no effect on the USB console):
+`logout` (alias `exit`) — disconnect a network (Telnet) client:
 
 ```
 FDC-SDS-ESP32> logout
 Goodbye
+```
+
+It only applies to network sessions; on the USB serial console it does nothing (and
+`Ctrl-D` is likewise ignored there):
+
+```
+FDC-SDS-ESP32> logout
+logout applies only to network sessions
 ```
 
 ### Files and storage
@@ -330,11 +362,17 @@ FDC-SDS-ESP32> time
 Wed 2026-09-09 14:32:07 PDT
 ```
 
-`tz` — show or set the timezone; `tz ?` lists the built-in zones:
+`tz` — show or set the timezone; `help tz` lists the built-in zones (or pass a raw POSIX
+TZ string):
 
 ```
-FDC-SDS-ESP32> tz ?
-Timezones (name -> POSIX TZ):
+FDC-SDS-ESP32> help tz
+tz - Show or set the timezone
+
+Used by 'time'. Accepts a US zone name (listed below) or a raw POSIX TZ
+string. A change applies immediately.
+usage: tz [<zone>]          (with no zone, shows the current setting)
+zones (name -> POSIX TZ):
   UTC       UTC0
   Eastern   EST5EDT,M3.2.0,M11.1.0
   Central   CST6CDT,M3.2.0,M11.1.0
@@ -343,7 +381,6 @@ Timezones (name -> POSIX TZ):
   Pacific   PST8PDT,M3.2.0,M11.1.0
   Alaska    AKST9AKDT,M3.2.0,M11.1.0
   Hawaii    HST10
-Or pass a raw POSIX TZ string.
 FDC-SDS-ESP32> tz Pacific
 timezone set to PST8PDT,M3.2.0,M11.1.0
 ```
@@ -355,9 +392,9 @@ timezone set to PST8PDT,M3.2.0,M11.1.0
 
 ```
 FDC-SDS-ESP32> update
-running:  1.0.1
-local:    /firmware.bin  (1180752 bytes, v1.0.1)
-ota:      deltecent/fdc-sds-pio -> 1.0.1  (up to date)
+running:  1.0.2
+local:    /firmware.bin  (1184912 bytes, v1.0.2)
+ota:      deltecent/fdc-sds-pio -> 1.0.2  (up to date)
 install with 'update local' (SD) or 'update ota' (network)
 ```
 

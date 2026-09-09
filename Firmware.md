@@ -22,9 +22,9 @@ installs nothing:
 
 ```
 FDC-SDS-ESP32> update
-running:  1.0.1
-local:    /firmware.bin  (1180752 bytes, v1.0.1)
-ota:      deltecent/fdc-sds-pio -> 1.0.1  (up to date)
+running:  1.0.2
+local:    /firmware.bin  (1184912 bytes, v1.0.2)
+ota:      deltecent/fdc-sds-pio -> 1.0.2  (up to date)
 install with 'update local' (SD) or 'update ota' (network)
 ```
 

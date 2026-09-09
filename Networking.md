@@ -63,12 +63,17 @@ FDC-SDS-ESP32> time
 Wed 2026-09-09 14:32:07 PDT
 ```
 
-Set your timezone with `tz`. `tz ?` lists the built-in US zones (and their POSIX `TZ`
+Set your timezone with `tz`. `help tz` lists the built-in US zones (and their POSIX `TZ`
 strings); you can also pass a raw POSIX `TZ` string:
 
 ```
-FDC-SDS-ESP32> tz ?
-Timezones (name -> POSIX TZ):
+FDC-SDS-ESP32> help tz
+tz - Show or set the timezone
+
+Used by 'time'. Accepts a US zone name (listed below) or a raw POSIX TZ
+string. A change applies immediately.
+usage: tz [<zone>]          (with no zone, shows the current setting)
+zones (name -> POSIX TZ):
   UTC       UTC0
   Eastern   EST5EDT,M3.2.0,M11.1.0
   Central   CST6CDT,M3.2.0,M11.1.0
@@ -77,7 +82,6 @@ Timezones (name -> POSIX TZ):
   Pacific   PST8PDT,M3.2.0,M11.1.0
   Alaska    AKST9AKDT,M3.2.0,M11.1.0
   Hawaii    HST10
-Or pass a raw POSIX TZ string.
 FDC-SDS-ESP32> tz Pacific
 timezone set to PST8PDT,M3.2.0,M11.1.0
 ```

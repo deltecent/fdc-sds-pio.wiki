@@ -15,7 +15,7 @@ on Windows, `Serial` or `screen` on macOS, or `pio device monitor -b 115200` —
 the serial port at **115200** baud. Press **ENTER** and you should see the prompt:
 
 ```
-ESP32 FDC+ Serial Disk Server 1.0.1
+ESP32 FDC+ Serial Disk Server 1.0.2
 
 FDC-SDS-ESP32>
 ```
