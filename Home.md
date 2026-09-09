@@ -11,8 +11,9 @@ or [Serial FLEX](https://deramp.com/downloads/swtpc/software/FLEX/FLEX%20on%20MP
 This firmware is a **from-scratch rewrite** of the original
 [fdc-sds-esp32](https://github.com/deltecent/fdc-sds-esp32) Arduino project, built
 with **PlatformIO** on the native **Espressif ESP-IDF** toolchain (no Arduino core).
-It serves up to four disk images (drives 0–3) from a microSD card over a high-speed
-UART; from the Altair's point of view, real Altair/Pertec drives appear attached.
+It serves up to four disk images (drives 0–3) — each from a microSD card or from a
+remote **TNFS** server over the network — to the FDC+ over a high-speed UART; from the
+Altair's point of view, real Altair/Pertec drives appear attached.
 
 ### Highlights
 
