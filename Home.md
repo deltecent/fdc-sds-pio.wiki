@@ -21,7 +21,7 @@ Altair's point of view, real Altair/Pertec drives appear attached.
   or a remote image over **TNFS**.
 - **FDC+ serial protocol** (`STAT` / `READ` / `WRIT`), all FDC+ port speeds; the
   high-speed rate is 403200 baud.
-- **DOS-like command line** over USB serial and over the network (raw TCP, port 23).
+- **DOS-like command line** over USB serial and over the network (Telnet, port 23).
 - **WiFi station mode** with mDNS (`<hostname>.local`), NTP time sync, and an **FTP**
   server for transferring disk images to and from the SD card.
 - **Firmware update** from the SD card *or* over the network (dual-OTA — a failed

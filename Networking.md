@@ -40,15 +40,18 @@ hostname set to altair-disk
 
 ## Network console
 
-The command line is served over raw TCP on **port 23**. Connect with `nc` or `telnet`:
+The command line is served on **port 23** by a minimal Telnet server. Connect with
+`telnet` or `nc`:
 
 ```
-nc FDC-SDS-ESP32.local 23
+telnet FDC-SDS-ESP32.local
 ```
 
-This is a raw-TCP console, not a Telnet server — stray Telnet IAC negotiation bytes
-are silently dropped so a `telnet` client still works. Use `logout` (or `exit`) to
-disconnect a network session; the USB serial console is always available.
+On connect it negotiates character-at-a-time mode with server-side echo, so typing and
+backspace editing work normally over `telnet`. `nc FDC-SDS-ESP32.local 23` also works:
+it skips negotiation, so it relies on its own local echo (no double echo) and just
+lacks the server-driven line editing a `telnet` client gets. Use `logout` (or `exit`)
+to disconnect a network session; the USB serial console is always available.
 
 ## Time and timezone
 

@@ -1,8 +1,10 @@
 The command line is reachable two ways, both sharing the same command set:
 
 - **Serial** — USB / UART0 at 115200 baud (`pio device monitor -b 115200`).
-- **Network** — raw TCP on port 23 once WiFi is up (`nc FDC-SDS-ESP32.local 23`).
-  `telnet` also works; stray IAC bytes are dropped (this is **not** a Telnet server).
+- **Network** — a minimal Telnet server on port 23 once WiFi is up
+  (`telnet FDC-SDS-ESP32.local`). It negotiates character mode with server-side echo,
+  so typing and backspace work. `nc FDC-SDS-ESP32.local 23` also works (its own local
+  echo, no line editing).
 
 Commands accept **unique prefixes** — `ver` runs `version`, `loop` runs `loopback` —
 and the aliases shown below. The prompt is the host name; a leading `* ` means the
