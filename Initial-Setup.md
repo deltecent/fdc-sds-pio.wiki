@@ -53,9 +53,10 @@ SSID:  MyNetwork
 State: connected  IP 192.168.1.50  RSSI -55 dBm
 ```
 
-Once connected, the device advertises itself as `FDC-SDS-ESP32.local` (mDNS) and syncs
-its clock over NTP. See **[Networking](Networking)** for the network console, FTP, and
-remote (TNFS) images.
+Once connected, the device advertises itself over mDNS as `<hostname>.local` —
+`FDC-SDS-ESP32.local` by default, or whatever you set with the `hostname` command — and
+syncs its clock over NTP. See **[Networking](Networking)** for the network console, FTP,
+remote (TNFS) images, and setting a custom host name.
 
 ## 4. Connect to the FDC+
 

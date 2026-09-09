@@ -73,9 +73,10 @@ WiFi off) `time` reports that the clock is not yet set.
 
 ## FTP server
 
-With WiFi up, an FTP server runs on the standard port so you can upload `.dsk` images
-straight to the SD card. The default login is **`fdc` / `fdc`**; change it with
-`ftpuser` and `ftppass`:
+With WiFi up, an FTP server runs on port 21 so you can upload `.dsk` images straight to
+the SD card. It uses **passive (PASV) mode** for data transfers. The default login is
+**`fdc` / `fdc`**; change it with `ftpuser` and `ftppass` (the new credentials apply
+after `save` and a reconnect):
 
 ```
 * FDC-SDS-ESP32> ftpuser patrick
@@ -83,14 +84,21 @@ straight to the SD card. The default login is **`fdc` / `fdc`**; change it with
 * FDC-SDS-ESP32> save
 ```
 
-> **One connection at a time.** The FTP server accepts a single connection. If your
-> client opens multiple simultaneous connections it will likely fail. Set the client
-> to use one connection:
->
-> - **FileZilla:** Site Manager → Transfer Settings → *Limit number of simultaneous
->   connections* → **1**.
-> - **WinSCP:** set *Maximal number of transfers at the same time* to **1** and
->   disable *Use multiple connections for single transfer*.
+Ordinary FTP clients work out of the box with no special configuration — for example
+`ncftp`, the command-line `ftp`, `lftp`, or a web browser:
+
+```
+ncftp -u fdc -p fdc FDC-SDS-ESP32.local
+```
+
+> **One session at a time.** The server handles a single client session — one control
+> connection and one data transfer at a time. That is exactly how normal clients
+> already behave, so you do not need to change anything. It only matters for clients
+> configured to open *multiple parallel connections* to speed up transfers: the extra
+> connections gain nothing here and may stall. If a client misbehaves, limit it to one
+> connection (in FileZilla, Site Manager → Transfer Settings → *Limit number of
+> simultaneous connections* → **1**; in WinSCP, set *Maximal number of transfers* to
+> **1**).
 
 ## Remote disk images over TNFS
 

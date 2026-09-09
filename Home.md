@@ -43,9 +43,9 @@ cable. Null-modem cables and adapters are *not* required and will not work.
   and batch files.
 - **[Networking](Networking)** — WiFi, network console, FTP, time/timezone, and
   remote images over TNFS.
-- **[Firmware Update](Firmware-Update)** — updating from SD or over the network.
+- **[Firmware](Firmware)** — updating a running board, flashing a new/blank ESP32, and
+  building from source.
 - **[Assembly](Assembly)** — bill of materials and build notes.
-- **[Installing Firmware](Installing-Firmware)** — building and flashing from source.
 
 ### Source and specification
 

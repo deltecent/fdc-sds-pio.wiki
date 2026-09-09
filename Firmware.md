@@ -1,0 +1,198 @@
+How you get firmware onto the board depends on the situation:
+
+| Situation | Use |
+| --- | --- |
+| The board is already running this firmware and you want a newer version | [Update in place](#updating-a-board-thats-already-running) — no USB needed |
+| A new or blank ESP32, or one you need to reflash/recover, and you don't want a toolchain | [Flash the prebuilt image](#installing-a-prebuilt-image-no-toolchain) |
+| You're developing, or want to build it yourself | [Build from source with PlatformIO](#building-from-source-platformio) |
+| The board is running the old **Arduino** firmware | [Migrate from the Arduino firmware](#migrating-from-the-arduino-firmware) |
+
+The ESP32 carries **two application slots** (a dual-OTA partition table), so an in-place
+update that fails or is interrupted always leaves the running firmware intact.
+
+## Updating a board that's already running
+
+Once this firmware is running, you never need USB to move to a newer version — it
+updates itself from a `firmware.bin` on the SD card, or over the network from GitHub.
+
+### Check status
+
+`update` with no arguments reports the running version and every available source. It
+installs nothing:
+
+```
+FDC-SDS-ESP32> update
+running:  1.0.1
+local:    /firmware.bin  (1180752 bytes, v1.0.1)
+ota:      deltecent/fdc-sds-pio -> 1.0.1  (up to date)
+install with 'update local' (SD) or 'update ota' (network)
+```
+
+- **running** — the version currently executing.
+- **local** — a `/firmware.bin` staged on the SD card, if present.
+- **ota** — the version offered by the configured repository (queried only when WiFi is
+  connected).
+
+### From the SD card
+
+Copy a new `firmware.bin` to the root of the SD card (over FTP, or on your computer),
+then:
+
+```
+FDC-SDS-ESP32> update local
+```
+
+The image is written into the standby slot and the device reboots into it. Works
+without WiFi.
+
+### Over the network
+
+`update ota` fetches `ota/version.txt` from the configured repository and, if it is
+newer than the running build, streams `ota/firmware.bin` over HTTPS and reboots into
+it:
+
+```
+FDC-SDS-ESP32> update ota
+```
+
+The repository defaults to **`deltecent/fdc-sds-pio`**. If it is already at the running
+version, `update ota` reports "already up to date" and does nothing.
+
+## Installing a prebuilt image (no toolchain)
+
+For a new or blank ESP32 — or to reflash a board that won't boot — the repository
+publishes a ready-to-flash **merged image** (bootloader + partition table + application
+in one file) at
+[`ota/merged.bin`](https://github.com/deltecent/fdc-sds-pio/raw/master/ota/merged.bin).
+Flash it at offset **`0x0`**. No build or toolchain is required.
+
+> The merged image contains **no NVS partition**, so flashing it does not erase saved
+> settings. That is what you want for a plain (re)install. When *migrating from the
+> Arduino firmware*, erase first — see [below](#migrating-from-the-arduino-firmware).
+
+### Espressif Flash Download Tool (Windows)
+
+1. Download
+   [`ota/merged.bin`](https://github.com/deltecent/fdc-sds-pio/raw/master/ota/merged.bin).
+2. Launch the [Espressif Flash Download Tool](https://www.espressif.com/en/support/download/other-tools),
+   choose **ChipType: ESP32**, **WorkMode: Develop**, **LoadMode: UART**.
+3. Add one row, tick its checkbox, select `merged.bin`, and set the offset to **`0x0`**.
+4. Select your **COM port** and set **SPEED** to `921600`.
+5. Press **START**.
+
+### esptool (any platform)
+
+```
+esptool.py --chip esp32 --port <PORT> --baud 921600 write_flash 0x0 merged.bin
+```
+
+After flashing, connect at 115200 baud, press ENTER, and you should see the banner and
+the `FDC-SDS-ESP32>` prompt. Continue with **[Initial Setup](Initial-Setup)**.
+
+## Building from source (PlatformIO)
+
+This firmware is built with **PlatformIO** on the native **Espressif ESP-IDF**
+toolchain (no Arduino core).
+
+1. Install [PlatformIO](https://platformio.org/) (the CLI, or the VS Code extension).
+   On macOS: `brew install platformio`.
+2. Clone and build:
+
+   ```
+   git clone https://github.com/deltecent/fdc-sds-pio.git
+   cd fdc-sds-pio
+   pio run                        # build
+   pio run -t upload              # flash over USB
+   pio device monitor -b 115200   # serial console
+   ```
+
+The target board is the DOIT ESP32 DEVKIT V1 (4 MB flash); PlatformIO installs the
+toolchain and framework automatically on the first build.
+
+### Partition layout
+
+`pio run -t upload` writes all of these for you:
+
+| Name | Type | Offset | Size |
+| --- | --- | --- | --- |
+| bootloader | — | `0x1000` | — |
+| partition table | — | `0x8000` | — |
+| nvs | data | `0x9000` | `0x5000` |
+| otadata | data | `0xe000` | `0x2000` |
+| app0 (ota_0) | app | `0x10000` | `0x1E0000` |
+| app1 (ota_1) | app | `0x1F0000` | `0x1E0000` |
+
+There is no SPIFFS/FAT partition — all storage is on the microSD card.
+
+### Flashing build artifacts manually
+
+If you need to flash the artifacts yourself (for example after erasing the flash), they
+are under `.pio/build/<env>/` after a `pio run`:
+
+```
+esptool.py --chip esp32 --port <PORT> --baud 921600 write_flash \
+  0x1000  .pio/build/<env>/bootloader.bin \
+  0x8000  .pio/build/<env>/partitions.bin \
+  0x10000 .pio/build/<env>/firmware.bin
+```
+
+In most cases `pio run -t upload` is simpler and does the same thing.
+
+### Regenerating the `ota/` payload
+
+The files under `ota/` (`version.txt`, `firmware.bin`, and `merged.bin`) are the
+published update/install payload. Rebuild them all from one build with:
+
+```
+tools/build-ota.sh
+```
+
+This keeps the three files in sync, and `pio test -e native` fails if the version
+embedded in the committed binaries ever drifts from `version.txt`.
+
+## Migrating from the Arduino firmware
+
+If your board is running the original
+[fdc-sds-esp32](https://github.com/deltecent/fdc-sds-esp32) **Arduino** firmware, you
+**cannot** switch to this firmware with either firmware's `update` command. An update
+command only writes an application image into an OTA slot — it never rewrites the
+bootloader or the partition table, and this firmware uses a **different partition table**
+and **different NVS format** than the Arduino build:
+
+| | Arduino app slots | This firmware |
+| --- | --- | --- |
+| app0 (ota_0) | `0x10000`, 0x140000 (1.25 MB) | `0x10000`, 0x1E0000 (1.875 MB) |
+| app1 (ota_1) | `0x150000`, 0x140000 | `0x1F0000`, 0x1E0000 |
+| other | `spiffs`, `coredump` | none (SD is the storage) |
+
+So the switch is a **one-time USB flash** that installs the new bootloader, partition
+table, and app together. **Erase the flash first** to clear the old Arduino
+configuration from NVS (the merged image carries no NVS partition, so it won't clear it
+for you).
+
+Easiest — the prebuilt image with the Flash Download Tool (Windows): press **ERASE**,
+then flash
+[`ota/merged.bin`](https://github.com/deltecent/fdc-sds-pio/raw/master/ota/merged.bin)
+at **`0x0`** (see [above](#installing-a-prebuilt-image-no-toolchain)).
+
+With esptool:
+
+```
+esptool.py --chip esp32 --port <PORT> erase_flash
+esptool.py --chip esp32 --port <PORT> --baud 921600 write_flash 0x0 merged.bin
+```
+
+Or from source: `pio run -t erase` then `pio run -t upload`.
+
+Then reconnect at 115200 baud — you should see the new banner and prompt. Reconfigure
+WiFi, host name, timezone, and drives, then `save`. From here on, all updates use the
+in-place `update local` / `update ota`; the USB flash is only for this one-time move.
+
+## Notes
+
+- Because the two app slots are independent, an in-place update that fails to download
+  or verify never overwrites the firmware you are running.
+- The version reported by `update` and in the boot banner comes from `version.txt`
+  (ESP-IDF `PROJECT_VER`); the OTA version gate compares against `include/version.h`.
+  Host-side tests (`pio test -e native`) guard both against drift — between the two
+  version sources, and between `version.txt` and the committed `ota/` binaries.

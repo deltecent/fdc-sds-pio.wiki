@@ -78,3 +78,265 @@ drive 1: cpm3_v1.0_56k_disk2.dsk
 drive 2: cpm3_v1.0_56k_build.dsk
 drive 3: unmounted
 ```
+
+## Command examples
+
+The prompt below is the default host name; a leading `* ` (omitted here) would mean
+there are unsaved changes.
+
+### General
+
+`help` — list commands; `help <cmd>` shows one command's help line:
+
+```
+FDC-SDS-ESP32> help
+Commands:
+  help             Show command help
+  version          Show firmware version
+  baud             Set FDC+ baud rate
+  ...
+FDC-SDS-ESP32> help baud
+baud - Set FDC+ baud rate
+```
+
+`version` — show the firmware version:
+
+```
+FDC-SDS-ESP32> version
+ESP32 FDC+ Serial Disk Server 1.0.1
+```
+
+`reboot` — clean shutdown and restart:
+
+```
+FDC-SDS-ESP32> reboot
+Rebooting...
+```
+
+`logout` (alias `exit`) — disconnect a network client (no effect on the USB console):
+
+```
+FDC-SDS-ESP32> logout
+Goodbye
+```
+
+### Files and storage
+
+`dir` (alias `ls`) — list SD files, optionally with a wildcard:
+
+```
+FDC-SDS-ESP32> dir *.dsk
+    327680  cpm22b23-56k.dsk
+    327680  games.dsk
+2 file(s), 655360 bytes
+```
+
+`dir tnfs://<host>/<path>` — list a directory on a TNFS server (a trailing `/` marks a
+subdirectory):
+
+```
+FDC-SDS-ESP32> dir tnfs://myserver/disks
+  cpm3.dsk
+  games.dsk
+  archive/
+3 item(s)
+```
+
+`type` (alias `cat`) — print a text file:
+
+```
+FDC-SDS-ESP32> type autoexec.bat
+mount 0 cpm22b23-56k.dsk
+mount 1 games.dsk
+```
+
+`copy` (alias `cp`) — copy a file (SD ↔ SD, or to/from `tnfs://`):
+
+```
+FDC-SDS-ESP32> copy tnfs://myserver/disks/cpm3.dsk cpm3.dsk
+copied 327680 bytes
+```
+
+`rename` (alias `mv`) and `delete` (alias `rm`):
+
+```
+FDC-SDS-ESP32> rename games.dsk games.old
+renamed games.dsk -> games.old
+FDC-SDS-ESP32> delete games.old
+deleted games.old
+```
+
+### Drives
+
+`mount` — with no arguments, show the mount table; with a drive and file, mount an
+image (a local file or a `tnfs://` URL):
+
+```
+FDC-SDS-ESP32> mount
+0: cpm22b23-56k.dsk (327680 bytes)
+1: (empty)
+2: (empty)
+3: (empty)
+FDC-SDS-ESP32> mount 1 games.dsk
+drive 1: games.dsk (327680 bytes)
+```
+
+`unmount` (alias `umount`) — free a drive:
+
+```
+FDC-SDS-ESP32> unmount 1
+drive 1 unmounted
+```
+
+`dump` — hex-dump the current track buffer for a drive:
+
+```
+FDC-SDS-ESP32> dump 0
+drive 0 track 0, 137 bytes:
+0000  e5 e5 e5 e5 e5 e5 e5 e5  e5 e5 e5 e5 e5 e5 e5 e5  ................
+...
+```
+
+### FDC+ link and diagnostics
+
+`baud` — show or set the FDC+ link rate (must match the FDC+):
+
+```
+FDC-SDS-ESP32> baud
+baud 403200
+FDC-SDS-ESP32> baud 460800
+baud set to 460800 (applies to FDC+ link)
+```
+
+An unsupported rate lists the valid ones:
+
+```
+FDC-SDS-ESP32> baud 12345
+unsupported baud; use one of:
+  9600 19200 38400 57600 76800 115200 230400 403200 460800
+```
+
+`stats` — show link counters; `clear` zeroes them:
+
+```
+FDC-SDS-ESP32> stats
+FDC+ link: 403200 baud
+  STAT     386
+  READ     42
+  WRIT     0
+  not-rdy  0
+  csum-err 0
+  timeout  0
+  unknown  0
+  last     READ d0 t01
+FDC-SDS-ESP32> clear
+statistics cleared
+```
+
+`loopback` (alias `lb`) — serial self-test (jumper FDC+ TX↔RX first):
+
+```
+FDC-SDS-ESP32> loopback
+loopback: jumper FDC+ TX<->RX, sending 256-byte pattern...
+loopback OK: 256/256 bytes matched
+```
+
+### WiFi and network
+
+`wifi` — status, or `wifi on` / `wifi off`:
+
+```
+FDC-SDS-ESP32> wifi
+WiFi:  enabled
+SSID:  MyNetwork
+State: connected  IP 192.168.1.50  RSSI -55 dBm
+```
+
+`ssid` and `pass` — WiFi credentials (`ssid` with no argument shows the current SSID):
+
+```
+FDC-SDS-ESP32> ssid MyNetwork
+SSID set to MyNetwork
+FDC-SDS-ESP32> pass MySecret
+WiFi password set
+```
+
+`hostname` — show or set the device name (also the prompt and mDNS/FTP name):
+
+```
+FDC-SDS-ESP32> hostname altair-disk
+hostname set to altair-disk
+```
+
+`ftpuser` and `ftppass` — FTP credentials (apply on the next connection after `save`):
+
+```
+FDC-SDS-ESP32> ftpuser patrick
+FTP username set to patrick (save; applies on next connect)
+FDC-SDS-ESP32> ftppass hunter2
+FTP password set (save; applies on next connect)
+```
+
+### Time
+
+`time` (alias `date`) — show the clock (set over NTP when WiFi is up):
+
+```
+FDC-SDS-ESP32> time
+2026-09-09 14:32:07 PDT
+```
+
+`tz` — show or set the timezone; `tz ?` lists the built-in zones:
+
+```
+FDC-SDS-ESP32> tz ?
+Timezones (name -> POSIX TZ):
+  UTC       UTC0
+  Eastern   EST5EDT,M3.2.0,M11.1.0
+  Central   CST6CDT,M3.2.0,M11.1.0
+  Mountain  MST7MDT,M3.2.0,M11.1.0
+  Arizona   MST7
+  Pacific   PST8PDT,M3.2.0,M11.1.0
+  Alaska    AKST9AKDT,M3.2.0,M11.1.0
+  Hawaii    HST10
+Or pass a raw POSIX TZ string.
+FDC-SDS-ESP32> tz Pacific
+timezone set to PST8PDT,M3.2.0,M11.1.0
+```
+
+### Firmware and configuration
+
+`update` — firmware status, or `update local` / `update ota` to install (see
+**[Firmware](Firmware)**):
+
+```
+FDC-SDS-ESP32> update
+running:  1.0.1
+local:    /firmware.bin  (1310720 bytes, v1.0.1)
+ota:      deltecent/fdc-sds-pio -> 1.0.1  (up to date)
+install with 'update local' (SD) or 'update ota' (network)
+```
+
+`log` — show or set the console log level:
+
+```
+FDC-SDS-ESP32> log
+log level: warn
+FDC-SDS-ESP32> log info
+log level set to info (save to persist)
+```
+
+`exec` (alias `run`) — run a batch file (see **Batch files** above):
+
+```
+FDC-SDS-ESP32> exec cpm3
+```
+
+`save` (alias `write`), `wipe` — persist or reset the configuration:
+
+```
+FDC-SDS-ESP32> save
+configuration saved
+FDC-SDS-ESP32> wipe
+NVS erased; defaults restored
+```

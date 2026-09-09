@@ -2,7 +2,7 @@ This firmware runs on the same hardware as the original
 [fdc-sds-esp32](https://github.com/deltecent/fdc-sds-esp32) board — a DOIT ESP32
 DEVKIT V1 with an RS-232 level shifter and a microSD module. If you already have an
 assembled ESP32-FDC-SDS board, you only need to flash this firmware onto it
-(see **[Installing Firmware](Installing-Firmware)**).
+(see **[Firmware](Firmware)**).
 
 ## Pin map
 
