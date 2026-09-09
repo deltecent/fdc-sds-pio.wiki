@@ -22,9 +22,45 @@ FDC-SDS-ESP32> wifi
 WiFi:  enabled
 SSID:  MyNetwork
 State: connected  IP 192.168.1.50  RSSI -55 dBm
+AP:    a1:b2:c3:d4:e5:f6
 ```
 
-`wifi off` disables the radio; `wifi on` re-enables it.
+`wifi off` disables the radio; `wifi on` re-enables it. `RSSI` is the signal
+strength in dBm (closer to zero is stronger; roughly −30 excellent, −67 solid, below
+−80 marginal), and `AP:` is the MAC (BSSID) of the access point the board is currently
+associated with.
+
+> **RSSI wanders even when nothing moves.** A 10–15 dB swing between successive `wifi`
+> readings is normal — it reflects multipath, interference on the 2.4 GHz band, and the
+> access point's own transmit variation, not a fault. The value shown is the last one
+> the radio measured.
+
+## Multiple access points (mesh / same SSID)
+
+If several access points in your building broadcast the **same SSID** — a mesh system,
+or separate APs sharing one network name — the board picks the **strongest** one when
+it connects. At every connect it scans all channels and associates with the AP that has
+the best signal, rather than the first one it happens to hear. The `AP:` line in `wifi`
+shows which one it chose; compare that MAC against your APs to confirm.
+
+That choice is made **only at connect time** (boot, or `wifi on` after `wifi off`). The
+board is a plain station with no fast-roaming (802.11k/v/r): once associated it stays on
+that AP until the link actually drops, even if a closer AP would now be stronger. It
+does not hand off on its own. To force a fresh pick — for instance after moving the
+board, or to steer it onto a specific nearby AP — cycle the radio:
+
+```
+FDC-SDS-ESP32> wifi off
+FDC-SDS-ESP32> wifi on
+```
+
+It will rescan and reconnect to whichever AP is strongest at that moment, and `AP:`
+will update to match.
+
+> On the 2.4 GHz band the other same-SSID APs are usually on the same or overlapping
+> channels, so their traffic shows up as co-channel interference. This is a common
+> reason RSSI looks lower or bounces more in a multi-AP house than a single-AP one — the
+> link is still fine.
 
 ## mDNS
 
