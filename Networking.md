@@ -57,15 +57,26 @@ When WiFi is up, the clock is set automatically over NTP. Show it with `time` (a
 
 ```
 FDC-SDS-ESP32> time
-2026-09-09 14:32:07 PDT
+Wed 2026-09-09 14:32:07 PDT
 ```
 
-Set your timezone with `tz`. `tz ?` lists the built-in US zones:
+Set your timezone with `tz`. `tz ?` lists the built-in US zones (and their POSIX `TZ`
+strings); you can also pass a raw POSIX `TZ` string:
 
 ```
 FDC-SDS-ESP32> tz ?
-UTC Eastern Central Mountain Arizona Pacific Alaska Hawaii
+Timezones (name -> POSIX TZ):
+  UTC       UTC0
+  Eastern   EST5EDT,M3.2.0,M11.1.0
+  Central   CST6CDT,M3.2.0,M11.1.0
+  Mountain  MST7MDT,M3.2.0,M11.1.0
+  Arizona   MST7
+  Pacific   PST8PDT,M3.2.0,M11.1.0
+  Alaska    AKST9AKDT,M3.2.0,M11.1.0
+  Hawaii    HST10
+Or pass a raw POSIX TZ string.
 FDC-SDS-ESP32> tz Pacific
+timezone set to PST8PDT,M3.2.0,M11.1.0
 ```
 
 The timezone is saved with `save` and restored at boot. Before NTP has synced (or with

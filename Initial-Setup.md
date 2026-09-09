@@ -94,9 +94,9 @@ Mount images onto virtual drives 0–3, then list the mount table:
 
 ```
 * FDC-SDS-ESP32> mount 0 cpm22b23-56k.dsk
-drive 0: cpm22b23-56k.dsk
+drive 0: cpm22b23-56k.dsk (337664 bytes)
 * FDC-SDS-ESP32> mount 1 games.dsk
-drive 1: games.dsk
+drive 1: games.dsk (337664 bytes)
 * FDC-SDS-ESP32> mount
 0: cpm22b23-56k.dsk (337664 bytes)
 1: games.dsk (337664 bytes)
@@ -117,7 +117,7 @@ WiFi credentials, host name, FTP credentials, timezone, and the four mounted dri
 
 ```
 * FDC-SDS-ESP32> save
-Configuration saved.
+configuration saved
 FDC-SDS-ESP32>
 ```
 

@@ -69,14 +69,20 @@ mount 2 cpm3_v1.0_56k_build.dsk
 umount 3
 ```
 
-Running it:
+Running it — each line of the batch file is echoed as it runs, followed by that
+command's own output:
 
 ```
 FDC-SDS-ESP32> cpm3
-drive 0: cpm3_v1.0_56K_disk1.dsk
-drive 1: cpm3_v1.0_56k_disk2.dsk
-drive 2: cpm3_v1.0_56k_build.dsk
-drive 3: unmounted
+# cpm3.bat — mount a CP/M 3 disk set
+mount 0 cpm3_v1.0_56K_disk1.dsk
+drive 0: cpm3_v1.0_56K_disk1.dsk (337664 bytes)
+mount 1 cpm3_v1.0_56k_disk2.dsk
+drive 1: cpm3_v1.0_56k_disk2.dsk (337664 bytes)
+mount 2 cpm3_v1.0_56k_build.dsk
+drive 2: cpm3_v1.0_56k_build.dsk (337664 bytes)
+umount 3
+drive 3 unmounted
 ```
 
 ## Command examples
@@ -319,7 +325,7 @@ FTP password set (save; applies on next connect)
 
 ```
 FDC-SDS-ESP32> time
-2026-09-09 14:32:07 PDT
+Wed 2026-09-09 14:32:07 PDT
 ```
 
 `tz` — show or set the timezone; `tz ?` lists the built-in zones:
@@ -348,7 +354,7 @@ timezone set to PST8PDT,M3.2.0,M11.1.0
 ```
 FDC-SDS-ESP32> update
 running:  1.0.1
-local:    /firmware.bin  (1310720 bytes, v1.0.1)
+local:    /firmware.bin  (1180752 bytes, v1.0.1)
 ota:      deltecent/fdc-sds-pio -> 1.0.1  (up to date)
 install with 'update local' (SD) or 'update ota' (network)
 ```
