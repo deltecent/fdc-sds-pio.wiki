@@ -104,17 +104,17 @@ The `stats` command shows link diagnostics:
 ```
 FDC-SDS-ESP32> stats
 FDC+ link: 403200 baud
-  STAT     386
-  READ     0
-  WRIT     0
-  rd-retry 0
-  not-rdy  0
-  cmd-csum 0  (bad command header from FDC)
-  data-csum 0 (bad WRIT track data from FDC)
-  cmd-tmo  0  (command header truncated)
-  data-tmo 0  (WRIT track data incomplete)
-  unknown  0
-  last     (none)
+  STAT      386
+  READ      0
+  WRIT      0
+  rd-retry  0
+  not-rdy   0
+  cmd-csum  0     (bad command header from FDC)
+  data-csum 0     (bad WRIT track data from FDC)
+  cmd-tmo   0     (command header truncated)
+  data-tmo  0     (WRIT track data incomplete)
+  unknown   0
+  last      (none)
 ```
 
 ## 5. Mount disk images
