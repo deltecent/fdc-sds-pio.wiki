@@ -312,18 +312,18 @@ timeout counter tells you which direction and which stage failed:
 
 | Field | Meaning |
 | --- | --- |
-| `FDC+ link` | The baud rate currently programmed on the FDC+ serial link. |
+| <code>FDC+&nbsp;link</code> | The baud rate currently programmed on the FDC+ serial link. |
 | `STAT` | `STAT` commands answered (the FDC polls this continuously to read the drive-mount bitmap). |
 | `READ` | `READ` commands that returned track data. |
 | `WRIT` | `WRIT` commands accepted — write data received and the `WSTA` acknowledgement sent. |
-| `rd-retry` | A `READ` that repeated the previous drive/track. The FDC re-reads when it rejects our response (bad CRC on its end, or a timeout); it sends no error packet, so this repeat is the only signal that a `READ` failed on the FDC side. |
-| `not-rdy` | `READ`/`WRIT` addressed to an unmounted or out-of-range drive (or a write that failed to the SD card). |
-| `cmd-csum` | A 10-byte command **header** from the FDC failed its checksum — the command packet was corrupted on the wire. |
-| `data-csum` | A `WRIT` **track payload** from the FDC failed its checksum — the write data was corrupted on the wire. The board answers `WSTA` code 2. |
-| `cmd-tmo` | A command header started but the full 10 bytes never arrived (truncated header). |
-| `data-tmo` | A `WRIT` track payload (or its trailing checksum) never fully arrived. |
-| `fifo-ovf` | The UART's hardware RX FIFO (or the driver ring) overflowed — bytes were **lost** because the receive interrupt was starved (a scheduling problem). This is the hardware mechanism *behind* a `csum`/`tmo`. |
-| `frame-err` | The UART flagged a **framing error** — a start/stop bit landed wrong, so a byte was mis-sampled. This points at a **baud mismatch or an electrical/noise** problem, not software. |
+| <code>rd&#8209;retry</code> | A `READ` that repeated the previous drive/track. The FDC re-reads when it rejects our response (bad CRC on its end, or a timeout); it sends no error packet, so this repeat is the only signal that a `READ` failed on the FDC side. |
+| <code>not&#8209;rdy</code> | `READ`/`WRIT` addressed to an unmounted or out-of-range drive (or a write that failed to the SD card). |
+| <code>cmd&#8209;csum</code> | A 10-byte command **header** from the FDC failed its checksum — the command packet was corrupted on the wire. |
+| <code>data&#8209;csum</code> | A `WRIT` **track payload** from the FDC failed its checksum — the write data was corrupted on the wire. The board answers `WSTA` code 2. |
+| <code>cmd&#8209;tmo</code> | A command header started but the full 10 bytes never arrived (truncated header). |
+| <code>data&#8209;tmo</code> | A `WRIT` track payload (or its trailing checksum) never fully arrived. |
+| <code>fifo&#8209;ovf</code> | The UART's hardware RX FIFO (or the driver ring) overflowed — bytes were **lost** because the receive interrupt was starved (a scheduling problem). This is the hardware mechanism *behind* a `csum`/`tmo`. |
+| <code>frame&#8209;err</code> | The UART flagged a **framing error** — a start/stop bit landed wrong, so a byte was mis-sampled. This points at a **baud mismatch or an electrical/noise** problem, not software. |
 | `unknown` | Unrecognized 4-byte command mnemonics on the link. |
 | `last` | The most recent FDC operation and its outcome, e.g. `STAT sel=0 map=0x0003` or `READ d0 t1 len4096 ok`. |
 
