@@ -65,18 +65,21 @@ defaults.
 
 If you type a command that is not one of the built-ins above, the firmware looks for a
 matching batch file on the SD card. `<name>` is tried as given and then with a `.bat`
-suffix, so typing `cpm3` runs `cpm3.bat`. `exec <name>` (alias `run`) does the same
-explicitly. Blank lines are skipped; lines beginning with `#` are echoed as comments.
+suffix, so typing `cpm3` runs `cpm3.bat` and `basic/basic5` runs `basic/basic5.bat`.
+`exec <name>` (alias `run`) does the same explicitly, which is mainly useful for a batch
+file whose name has no `.bat` extension. Blank lines are skipped; lines beginning with
+`#` are echoed as comments.
 
 If `/autoexec.bat` exists it runs once at boot — after the drives saved in NVS are
 mounted and before the first prompt — which makes it a convenient place to mount a
 disk set.
 
-**A batch runs from its own folder.** `exec basic/setup.bat` runs the file, and while it
-runs, bare names inside it resolve relative to the batch's directory — so a `setup.bat`
-in `basic/` that mounts an image next to it just writes `mount 0 setup.dsk`. That makes a
+**A batch runs from its own folder.** `basic/basic5` runs the file, and while it
+runs, bare names inside it resolve relative to the batch's directory — so `basic5.bat`
+in `basic/` mounts an image sitting next to it with just `mount 0 "Disk BASIC 5.0.dsk"`
+(no `basic/` prefix). That makes a
 disk-set folder **self-contained and relocatable**: drop `basic/` anywhere on the card
-and its batch still works, no paths to edit. Nested `exec` stacks (an inner batch
+and its batch still works, no paths to edit. Nested batches stack (an inner batch
 resolves under its parent's folder), and a `mount` made inside a batch is stored
 root-relative, so it re-mounts correctly at boot. A batch can't climb out of its folder
 (`..` is rejected), and the **interactive prompt always runs at the SD root** — there is
