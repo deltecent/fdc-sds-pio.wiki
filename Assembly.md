@@ -50,7 +50,12 @@ assembled ESP32-FDC-SDS board, you only need to flash this firmware onto it
 
 Notes:
 
-- The LEDs and resistor network are only needed for the D1–D4 head-load status
-  indicators.
+- The LEDs and resistor network are only needed for the D1–D4 drive-activity
+  indicators (drives 0–3). Each lights the selected drive while the FDC reports its
+  head loaded (via STAT), and during any READ or WRIT to that drive regardless of
+  head-load status — so the version of CP/M that issues only READ/WRIT, never STAT,
+  still lights them. A drive LED turns off when the head unloads and, as a fallback,
+  about 5 seconds after the FDC stops sending commands, so a lit LED doesn't stick on
+  if the FDC powers off or disconnects.
 - The IC socket is only needed if you prefer a socketed ADM3202.
 - The 14-pin header is only needed to connect directly to the FDC+ 14-pin header.
