@@ -66,6 +66,13 @@ in one file) at
 [`ota/merged.bin`](https://github.com/deltecent/fdc-sds-pio/raw/master/ota/merged.bin).
 Flash it at offset **`0x0`**. No build or toolchain is required.
 
+> **Prefer a specific version?** Each tagged release on the
+> **[Releases page](https://github.com/deltecent/fdc-sds-pio/releases/latest)** attaches the
+> same two binaries for that version — `merged.bin` (full flash, offset `0x0`) and
+> `firmware.bin` (the app / OTA image, offset `0x10000`). The `ota/` links above always
+> track the latest build on `master`; the Releases page pins them to a version (currently
+> [1.0.2](https://github.com/deltecent/fdc-sds-pio/releases/tag/1.0.2)).
+
 > The merged image contains **no NVS partition**, so writing it alone does not erase
 > saved settings. When *migrating from the Arduino firmware*, erase first — see
 > [below](#migrating-from-the-arduino-firmware).
