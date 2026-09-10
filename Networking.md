@@ -160,6 +160,17 @@ ncftp -u fdc -p fdc FDC-SDS-ESP32.local
 > simultaneous connections* → **1**; in WinSCP, set *Maximal number of transfers* to
 > **1**).
 
+In **FileZilla**, open Site Manager → **Transfer Settings**, check *Limit number of
+simultaneous connections*, and set *Maximum number of connections* to **1**:
+
+![FileZilla — limit simultaneous connections to 1](images/ftp-filezilla-connections.png)
+
+In **WinSCP**, open Preferences → Transfer → **Background**, set *Maximal number of
+transfers at the same time* to **1**, and clear *Use multiple connections for single
+transfer*:
+
+![WinSCP — maximal number of transfers set to 1](images/ftp-winscp-transfers.png)
+
 ## Remote disk images over TNFS
 
 Instead of copying images to the SD card, you can serve them directly from a
