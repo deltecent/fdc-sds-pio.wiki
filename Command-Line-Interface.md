@@ -284,16 +284,21 @@ FDC+ link: 403200 baud
   STAT     386
   READ     42
   WRIT     0
+  rd-retry 0
   not-rdy  0
-  csum-err 0
-  timeout  0
+  cmd-csum 0  (bad command header from FDC)
+  data-csum 0 (bad WRIT track data from FDC)
+  cmd-tmo  0  (command header truncated)
+  data-tmo 0  (WRIT track data incomplete)
   unknown  0
   last     STAT sel=0 map=0x0003
 FDC-SDS-ESP32> clear
 statistics cleared
 ```
 
-The fields:
+The counters name **where** in a transaction a fault happened. The board is a passive
+responder — it only ever validates bytes the FDC sends *to* it — so a checksum or
+timeout counter tells you which direction and which stage failed:
 
 | Field | Meaning |
 | --- | --- |
@@ -301,14 +306,20 @@ The fields:
 | `STAT` | `STAT` commands answered (the FDC polls this continuously to read the drive-mount bitmap). |
 | `READ` | `READ` commands that returned track data. |
 | `WRIT` | `WRIT` commands accepted — write data received and the `WSTA` acknowledgement sent. |
-| `not-rdy` | `READ`/`WRIT` addressed to an unmounted or out-of-range drive. |
-| `csum-err` | Command-block or write-data blocks that failed their checksum. |
-| `timeout` | Incomplete command or data blocks (the receiver flushed and resynced). |
+| `rd-retry` | A `READ` that repeated the previous drive/track. The FDC re-reads when it rejects our response (bad CRC on its end, or a timeout); it sends no error packet, so this repeat is the only signal that a `READ` failed on the FDC side. |
+| `not-rdy` | `READ`/`WRIT` addressed to an unmounted or out-of-range drive (or a write that failed to the SD card). |
+| `cmd-csum` | A 10-byte command **header** from the FDC failed its checksum — the command packet was corrupted on the wire. |
+| `data-csum` | A `WRIT` **track payload** from the FDC failed its checksum — the write data was corrupted on the wire. The board answers `WSTA` code 2. |
+| `cmd-tmo` | A command header started but the full 10 bytes never arrived (truncated header). |
+| `data-tmo` | A `WRIT` track payload (or its trailing checksum) never fully arrived. |
 | `unknown` | Unrecognized 4-byte command mnemonics on the link. |
 | `last` | The most recent FDC operation and its outcome, e.g. `STAT sel=0 map=0x0003` or `READ d0 t1 len4096 ok`. |
 
-A steadily climbing `STAT` with the blue LED flashing means the link is healthy; rising
-`csum-err` or `timeout` points to a baud mismatch or cabling problem (try `loopback`).
+A steadily climbing `STAT` with the blue LED flashing means the link is healthy. Rising
+`cmd-csum`/`data-csum` (corrupted bytes) or `cmd-tmo`/`data-tmo` (missing bytes) points
+to a marginal link — baud mismatch, cabling/grounding, or noise; try `loopback`. Rising
+`rd-retry` means the FDC keeps re-reading, i.e. it is rejecting the data the board sends
+(often the board out-running a slow host on `READ`).
 
 `loopback` (alias `lb`) — serial self-test (jumper FDC+ TX↔RX first):
 
@@ -364,7 +375,8 @@ autoexec.bat: none
 
 -- FDC+ link --
 Link:      403200 baud
-STAT 386  READ 42  WRIT 0  not-rdy 0  csum-err 0  timeout 0  unknown 0
+STAT 386  READ 42  WRIT 0  rd-retry 0  not-rdy 0  unknown 0
+cmd-csum 0  data-csum 0  cmd-tmo 0  data-tmo 0
 Last op:   STAT sel=0 map=0x0001
 ==== end diagnostics ====
 ```
