@@ -290,6 +290,8 @@ FDC+ link: 403200 baud
   data-csum 0     (bad WRIT track data from FDC)
   cmd-tmo   0     (command header truncated)
   data-tmo  0     (WRIT track data incomplete)
+  fifo-ovf  0     (RX overflow: bytes lost, ISR starved)
+  frame-err 0     (RX framing: baud / electrical)
   unknown   0
   last      STAT sel=0 map=0x0003
 FDC-SDS-ESP32> clear
@@ -312,14 +314,19 @@ timeout counter tells you which direction and which stage failed:
 | `data-csum` | A `WRIT` **track payload** from the FDC failed its checksum — the write data was corrupted on the wire. The board answers `WSTA` code 2. |
 | `cmd-tmo` | A command header started but the full 10 bytes never arrived (truncated header). |
 | `data-tmo` | A `WRIT` track payload (or its trailing checksum) never fully arrived. |
+| `fifo-ovf` | The UART's hardware RX FIFO (or the driver ring) overflowed — bytes were **lost** because the receive interrupt was starved (a scheduling problem). This is the hardware mechanism *behind* a `csum`/`tmo`. |
+| `frame-err` | The UART flagged a **framing error** — a start/stop bit landed wrong, so a byte was mis-sampled. This points at a **baud mismatch or an electrical/noise** problem, not software. |
 | `unknown` | Unrecognized 4-byte command mnemonics on the link. |
 | `last` | The most recent FDC operation and its outcome, e.g. `STAT sel=0 map=0x0003` or `READ d0 t1 len4096 ok`. |
 
-A steadily climbing `STAT` with the blue LED flashing means the link is healthy. Rising
-`cmd-csum`/`data-csum` (corrupted bytes) or `cmd-tmo`/`data-tmo` (missing bytes) points
-to a marginal link — baud mismatch, cabling/grounding, or noise; try `loopback`. Rising
-`rd-retry` means the FDC keeps re-reading, i.e. it is rejecting the data the board sends
-(often the board out-running a slow host on `READ`).
+A steadily climbing `STAT` with the blue LED flashing means the link is healthy. When
+`cmd-csum`/`data-csum` (corrupted bytes) or `cmd-tmo`/`data-tmo` (missing bytes) climb,
+the two hardware counters say *why*: **`frame-err`** means the bits are being sampled
+wrong — a baud mismatch or electrical/grounding/noise problem (try a lower baud, e.g.
+`baud 230400`, and check wiring); **`fifo-ovf`** means bytes were dropped because the
+receive interrupt was starved. Rising `rd-retry` means the FDC keeps re-reading — it is
+rejecting the data the board sends (often the board out-running a slow host on `READ`).
+`loopback` (jumper FDC+ TX↔RX) isolates the board's own UART from the cable and host.
 
 `loopback` (alias `lb`) — serial self-test (jumper FDC+ TX↔RX first):
 
@@ -376,7 +383,7 @@ autoexec.bat: none
 -- FDC+ link --
 Link:      403200 baud
 STAT 386  READ 42  WRIT 0  rd-retry 0  not-rdy 0  unknown 0
-cmd-csum 0  data-csum 0  cmd-tmo 0  data-tmo 0
+cmd-csum 0  data-csum 0  cmd-tmo 0  data-tmo 0  fifo-ovf 0  frame-err 0
 Last op:   STAT sel=0 map=0x0001
 ==== end diagnostics ====
 ```

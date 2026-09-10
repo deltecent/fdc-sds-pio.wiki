@@ -113,6 +113,8 @@ FDC+ link: 403200 baud
   data-csum 0     (bad WRIT track data from FDC)
   cmd-tmo   0     (command header truncated)
   data-tmo  0     (WRIT track data incomplete)
+  fifo-ovf  0     (RX overflow: bytes lost, ISR starved)
+  frame-err 0     (RX framing: baud / electrical)
   unknown   0
   last      (none)
 ```
