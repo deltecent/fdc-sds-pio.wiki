@@ -23,11 +23,13 @@ invalid argument still prints a short `usage:` line.)
 | `help` | `?` | `[command]` | List commands, or show full help for one command |
 | `version` | &nbsp; | &nbsp; | Show the firmware version |
 | `baud` | &nbsp; | `[rate]` | Show / set the baud rate of the FDC+ serial link — not the USB console (the FDC+ S-100 board must match; 403200 is the high-speed rate) |
-| `dir` | `ls` | `[spec \| tnfs://url]` | List files on the SD card (e.g. `dir *.dsk`) or a TNFS directory |
+| `dir` | `ls` | `[spec \| subdir \| tnfs://url]` | List SD files (e.g. `dir *.dsk`), a subdirectory (`dir cpm`), or a TNFS directory; sorted, folders first |
 | `type` | `cat` | `<file>` | Print a text file |
 | `copy` | `cp` | `<src> <dst>` | Copy a file (SD ↔ SD, or to/from `tnfs://`; `<src>` may also be an `http(s)://` URL) |
-| `rename` | `mv` | `<old> <new>` | Rename a file on the SD card |
+| `rename` | `mv` | `<old> <new>` | Rename a file, or move it between directories |
 | `delete` | `rm` | `<file>` | Delete a file from the SD card |
+| `mkdir` | `md` | `<dir>` | Create a directory on the SD card |
+| `rmdir` | `rd` | `<dir>` | Remove an empty directory from the SD card |
 | `mount` | &nbsp; | `[<drive> <file\|tnfs://url>]` | Show the mount table, or mount an image on drive 0–3 |
 | `unmount` | `umount` | `<drive>` | Unmount drive 0–3 |
 | `dump` | &nbsp; | `[drive [track [len]]]` | Hex-dump a track buffer |
@@ -163,13 +165,22 @@ logout applies only to network sessions
 
 ### Files and storage
 
-`dir` (alias `ls`) — list SD files, optionally with a wildcard:
+`dir` (alias `ls`) — list SD files, optionally with a wildcard. Entries are sorted with
+subdirectories first (each shown with a trailing `/`), then files, in case-insensitive
+alphabetical order, under a header naming the directory:
 
 ```
-FDC-SDS-ESP32> dir *.dsk
+FDC-SDS-ESP32> dir
+Directory of /
+     <DIR>  cpm/
+     <DIR>  games/
+        43  autoexec.bat
     337664  cpm22b23-56k.dsk
-    337664  games.dsk
-2 file(s), 675328 bytes
+2 file(s), 2 dir(s), 337707 bytes
+FDC-SDS-ESP32> dir *.dsk
+Directory of /
+    337664  cpm22b23-56k.dsk
+1 file(s), 337664 bytes
 ```
 
 `dir tnfs://<host>/<path>` — list a directory on a TNFS server (a trailing `/` marks a
@@ -206,14 +217,45 @@ copied 8978432 bytes
 A web pull streams to end-of-file (a GET can't seek), so the byte count is whatever the
 server sends; redirects are followed. Requires WiFi to be connected.
 
-`rename` (alias `mv`) and `delete` (alias `rm`):
+`rename` (alias `mv`) and `delete` (alias `rm`). `rename` also **moves** a file when the
+destination is in another directory:
 
 ```
 FDC-SDS-ESP32> rename games.dsk games.old
 renamed games.dsk -> games.old
-FDC-SDS-ESP32> delete games.old
-deleted games.old
+FDC-SDS-ESP32> mv games.old archive/games.old
+renamed games.old -> archive/games.old
+FDC-SDS-ESP32> delete archive/games.old
+deleted archive/games.old
 ```
+
+#### Subdirectories
+
+The SD card can be organized into folders. Every command that takes a filename accepts a
+path into a subdirectory — `mount 0 cpm/disk1.dsk`, `type docs/readme.txt`,
+`copy a.dsk backup/a.dsk` — resolved against the card root. Paths stay inside the root: a
+leading `/`, a `\` separator, and any `..` parent reference are rejected.
+
+`mkdir` (alias `md`) creates a directory and `rmdir` (alias `rd`) removes an empty one:
+
+```
+FDC-SDS-ESP32> mkdir cpm
+created cpm
+FDC-SDS-ESP32> copy cpm22b23-56k.dsk cpm/cpm22b23-56k.dsk
+copied 337664 bytes
+FDC-SDS-ESP32> dir cpm
+Directory of /cpm
+    337664  cpm22b23-56k.dsk
+1 file(s), 337664 bytes
+FDC-SDS-ESP32> rmdir cpm
+cpm: directory not empty
+```
+
+There is no "current directory" — filenames are always resolved from the card root, so a
+subdirectory path is spelled out in full each time. This also applies to the commands
+*inside* a batch file: a batch may live in a subdirectory (`exec basic/setup.bat`), but
+the paths in its commands resolve from the root, so write them root-relative (a
+`setup.bat` in `basic/` that mounts an image beside it uses `mount 0 basic/setup.dsk`).
 
 ### Drives
 
