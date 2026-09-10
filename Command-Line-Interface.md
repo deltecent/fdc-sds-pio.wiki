@@ -25,7 +25,7 @@ invalid argument still prints a short `usage:` line.)
 | `baud` | &nbsp; | `[rate]` | Show / set the baud rate of the FDC+ serial link — not the USB console (the FDC+ S-100 board must match; 403200 is the high-speed rate) |
 | `dir` | `ls` | `[spec \| tnfs://url]` | List files on the SD card (e.g. `dir *.dsk`) or a TNFS directory |
 | `type` | `cat` | `<file>` | Print a text file |
-| `copy` | `cp` | `<src> <dst>` | Copy a file (SD ↔ SD, or to/from `tnfs://`) |
+| `copy` | `cp` | `<src> <dst>` | Copy a file (SD ↔ SD, or to/from `tnfs://`; `<src>` may also be an `http(s)://` URL) |
 | `rename` | `mv` | `<old> <new>` | Rename a file on the SD card |
 | `delete` | `rm` | `<file>` | Delete a file from the SD card |
 | `mount` | &nbsp; | `[<drive> <file\|tnfs://url>]` | Show the mount table, or mount an image on drive 0–3 |
@@ -108,7 +108,7 @@ FDC-SDS-ESP32> help
 Commands:
   baud             Show or set the FDC+ link speed
   clear            Reset FDC+ statistics to zero
-  copy/cp          Copy a file (SD or TNFS)
+  copy/cp          Copy a file (SD/TNFS, or HTTP src)
   ...
   wifi             Show WiFi status, or turn it on/off
   wipe             Erase saved settings; restore defaults
@@ -191,12 +191,20 @@ mount 0 cpm22b23-56k.dsk
 mount 1 games.dsk
 ```
 
-`copy` (alias `cp`) — copy a file (SD ↔ SD, or to/from `tnfs://`):
+`copy` (alias `cp`) — copy a file. Each endpoint may be an SD-card name or a `tnfs://`
+URL, so this also transfers to or from a TNFS server. The **source** may additionally be
+an `http://` or `https://` URL, to pull an image straight from a web server (source only
+— HTTP has no upload path; `https://` is verified against the bundled CA roots):
 
 ```
 FDC-SDS-ESP32> copy tnfs://myserver/disks/cpm3.dsk cpm3.dsk
 copied 337664 bytes
+FDC-SDS-ESP32> copy https://deramp.com/.../CPM22-8MBS-56K.DSK cpm22.dsk
+copied 8978432 bytes
 ```
+
+A web pull streams to end-of-file (a GET can't seek), so the byte count is whatever the
+server sends; redirects are followed. Requires WiFi to be connected.
 
 `rename` (alias `mv`) and `delete` (alias `rm`):
 

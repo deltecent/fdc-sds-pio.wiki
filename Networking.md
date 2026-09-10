@@ -185,3 +185,12 @@ You can also browse a TNFS directory and copy files between TNFS and the SD card
 FDC-SDS-ESP32> dir tnfs://myserver/disks
 FDC-SDS-ESP32> copy tnfs://myserver/disks/cpm3.dsk cpm3.dsk
 ```
+
+`copy` also accepts an `http://` or `https://` URL as its **source**, so you can pull an
+image straight from a web server (source only — HTTP has no upload path). `https://` is
+verified against the bundled CA roots, and redirects are followed:
+
+```
+FDC-SDS-ESP32> copy https://deramp.com/.../CPM22-8MBS-56K.DSK cpm22.dsk
+copied 8978432 bytes
+```
