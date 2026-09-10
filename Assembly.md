@@ -55,7 +55,7 @@ Notes:
   head loaded (via STAT), and during any READ or WRIT to that drive regardless of
   head-load status — so the version of CP/M that issues only READ/WRIT, never STAT,
   still lights them. A drive LED turns off when the head unloads and, as a fallback,
-  about 5 seconds after the FDC stops sending commands, so a lit LED doesn't stick on
+  about 3 seconds after the FDC stops sending commands, so a lit LED doesn't stick on
   if the FDC powers off or disconnects.
 - The IC socket is only needed if you prefer a socketed ADM3202.
 - The 14-pin header is only needed to connect directly to the FDC+ 14-pin header.
