@@ -72,6 +72,16 @@ If `/autoexec.bat` exists it runs once at boot — after the drives saved in NVS
 mounted and before the first prompt — which makes it a convenient place to mount a
 disk set.
 
+**A batch runs from its own folder.** `exec basic/setup.bat` runs the file, and while it
+runs, bare names inside it resolve relative to the batch's directory — so a `setup.bat`
+in `basic/` that mounts an image next to it just writes `mount 0 setup.dsk`. That makes a
+disk-set folder **self-contained and relocatable**: drop `basic/` anywhere on the card
+and its batch still works, no paths to edit. Nested `exec` stacks (an inner batch
+resolves under its parent's folder), and a `mount` made inside a batch is stored
+root-relative, so it re-mounts correctly at boot. A batch can't climb out of its folder
+(`..` is rejected), and the **interactive prompt always runs at the SD root** — there is
+no `cd`; a working directory exists only while a batch is running.
+
 ```
 # cpm3.bat — mount a CP/M 3 disk set
 mount 0 cpm3_v1.0_56K_disk1.dsk
@@ -251,11 +261,11 @@ FDC-SDS-ESP32> rmdir cpm
 cpm: directory not empty
 ```
 
-There is no "current directory" — filenames are always resolved from the card root, so a
-subdirectory path is spelled out in full each time. This also applies to the commands
-*inside* a batch file: a batch may live in a subdirectory (`exec basic/setup.bat`), but
-the paths in its commands resolve from the root, so write them root-relative (a
-`setup.bat` in `basic/` that mounts an image beside it uses `mount 0 basic/setup.dsk`).
+At the **interactive prompt there is no "current directory"** — filenames are resolved
+from the card root, so a subdirectory path is spelled out in full each time, and there is
+no `cd` command. The one exception is a **running batch file**, which runs from its own
+folder: bare names inside it resolve relative to the batch's directory, so a disk-set
+folder is self-contained and relocatable. See [Batch files](#batch-files) above.
 
 ### Drives
 
