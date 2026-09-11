@@ -29,6 +29,31 @@ Altair's point of view, real Altair/Pertec drives appear attached.
 - **Batch files** and an `autoexec.bat` that runs at boot.
 - All settings persist in non-volatile storage (**NVS**).
 
+### Compared to the Arduino firmware
+
+This firmware keeps the same FDC+ wire protocol, pin map, and DOS-like command style as the
+original [Arduino `fdc-sds-esp32`](https://github.com/deltecent/fdc-sds-esp32) (which ended
+at 0.25), so from the Altair's side it behaves the same. What changed is the foundation and
+the feature set:
+
+| Area | Arduino firmware (≤ 0.25) | This firmware |
+| --- | --- | --- |
+| Framework | Arduino IDE + esp32 core; SimpleCLI / ESP Telnet / SimpleFTPServer libraries | Native **ESP-IDF**, built with PlatformIO; no Arduino core or libraries |
+| Execution | One cooperative `loop()` interleaving FDC, CLI, Telnet, FTP | **FreeRTOS tasks**; the FDC+ serial task is pinned to core 1 and isolated, so its ~1 s timing holds during WiFi / FTP / `copy` |
+| Firmware update | `/update.bin` from the SD card only | `update local` (SD) **and** `update ota` (GitHub over HTTPS); **dual-OTA**, rollback-safe; version read from the image |
+| First-time flashing | Build it in the Arduino IDE | Prebuilt **merged image** + bundled cross-platform **flasher** (Python, no toolchain), or `pio run` |
+| Finding the board | IP address only | **mDNS** — `<hostname>.local` |
+| Clock | NTP, UTC only | NTP with **timezone** support (`tz`) → correct local time |
+| FTP login | Hardcoded `fdc` / `fdc` | **Configurable** (`ftpuser` / `ftppass`); WPA2 required when a password is set |
+| Remote images | — | Mount & `copy` over **TNFS**; `copy` from an **`http(s)://`** URL |
+| SD layout | Flat root | **Subdirectories** (`mkdir` / `rmdir`, `dir` descends); self-contained, relocatable disk-set folders |
+| Diagnostics | `stats` | `diag` status report; statistics **split by transaction source** |
+| Code | `.ino` sketches, `int` offsets | Module split with headers, **32-bit** offsets / sizes |
+
+Moving a board from the Arduino firmware to this one is a one-time USB flash (the partition
+table and NVS format differ) — see
+**[Firmware → Migrating from the Arduino firmware](Firmware#migrating-from-the-arduino-firmware)**.
+
 ### Hardware connectors
 
 The board carries both DE-9 and IDC-14 serial connectors wired as **DTE** (the FDC+
