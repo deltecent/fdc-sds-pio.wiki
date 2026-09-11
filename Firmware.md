@@ -23,15 +23,17 @@ installs nothing:
 ```
 FDC-SDS-ESP32> update
 running:  1.0.2
-local:    /firmware.bin  (1184912 bytes, v1.0.2)
-ota:      deltecent/fdc-sds-pio -> 1.0.2  (up to date)
+local:    /firmware.bin  (1184912 bytes, v1.0.3)
+ota:      deltecent/fdc-sds-pio -> 1.0.3  (newer)
 install with 'update local' (SD) or 'update ota' (network)
 ```
 
 - **running** — the version currently executing.
-- **local** — a `/firmware.bin` staged on the SD card, if present.
-- **ota** — the version offered by the configured repository (queried only when WiFi is
-  connected).
+- **local** — a `/firmware.bin` staged on the SD card, if present (with its embedded
+  version).
+- **ota** — the version offered by the configured repository, read from the published
+  image itself (queried only when WiFi is connected). The `(newer)` / `(older)` /
+  `(same version)` note is advice — it never stops an install.
 
 ### From the SD card
 
@@ -42,21 +44,24 @@ then:
 FDC-SDS-ESP32> update local
 ```
 
-The image is written into the standby slot and the device reboots into it. Works
-without WiFi.
+It reports the staged image's version, writes it into the standby slot, and reboots into
+it. Works without WiFi.
 
 ### Over the network
 
-`update ota` fetches `ota/version.txt` from the configured repository and, if it is
-newer than the running build, streams `ota/firmware.bin` over HTTPS and reboots into
-it:
+`update ota` streams `ota/firmware.bin` from the configured repository over HTTPS and
+reboots into it:
 
 ```
 FDC-SDS-ESP32> update ota
 ```
 
-The repository defaults to **`deltecent/fdc-sds-pio`**. If it is already at the running
-version, `update ota` reports "already up to date" and does nothing.
+The repository defaults to **`deltecent/fdc-sds-pio`**. Before flashing, `update ota`
+reads the version embedded in the downloaded image and reports it against the running
+build — newer, older, or the same — then installs it **either way**. There is no
+"already up to date" refusal: running `update ota` always installs what the repository
+is offering, so you can deliberately roll back to an earlier build or re-flash the
+current version to recover a slot.
 
 ## Installing a prebuilt image (no toolchain)
 
@@ -191,15 +196,15 @@ In most cases `pio run -t upload` is simpler and does the same thing.
 
 ### Regenerating the `ota/` payload
 
-The files under `ota/` (`version.txt`, `firmware.bin`, and `merged.bin`) are the
-published update/install payload. Rebuild them all from one build with:
+The files under `ota/` (`firmware.bin` and `merged.bin`) are the published
+update/install payload. Rebuild them both from one build with:
 
 ```
 tools/build-ota.sh
 ```
 
-This keeps the three files in sync, and `pio test -e native` fails if the version
-embedded in the committed binaries ever drifts from `version.txt`.
+This keeps the two files in sync, and `pio test -e native` fails if the version
+embedded in the committed binaries ever drifts from `include/version.h`.
 
 ## Migrating from the Arduino firmware
 
@@ -251,6 +256,8 @@ in-place `update local` / `update ota`; the USB flash is only for this one-time 
 - Because the two app slots are independent, an in-place update that fails to download
   or verify never overwrites the firmware you are running.
 - The version reported by `update` and in the boot banner comes from `version.txt`
-  (ESP-IDF `PROJECT_VER`); the OTA version gate compares against `include/version.h`.
-  Host-side tests (`pio test -e native`) guard both against drift — between the two
-  version sources, and between `version.txt` and the committed `ota/` binaries.
+  (ESP-IDF `PROJECT_VER`), which is stamped into every firmware image's descriptor
+  (`esp_app_desc_t`) at build time. `update` reads the version straight out of the image
+  — the staged SD file, or the repo download — so there is no separate version marker to
+  keep in sync. Host-side tests (`pio test -e native`) guard `version.txt` against
+  `include/version.h`, and the committed `ota/` binaries against both.

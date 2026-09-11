@@ -537,10 +537,13 @@ timezone set to PST8PDT
 ```
 FDC-SDS-ESP32> update
 running:  1.0.2
-local:    /firmware.bin  (1184912 bytes, v1.0.2)
-ota:      deltecent/fdc-sds-pio -> 1.0.2  (up to date)
+local:    /firmware.bin  (1184912 bytes, v1.0.3)
+ota:      deltecent/fdc-sds-pio -> 1.0.3  (newer)
 install with 'update local' (SD) or 'update ota' (network)
 ```
+
+`update local` / `update ota` install the image regardless of its version — newer,
+older, or the same — so an intentional rollback or re-flash is never refused.
 
 `log` — show or set the console log level:
 
