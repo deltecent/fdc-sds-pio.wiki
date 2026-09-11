@@ -1,6 +1,6 @@
-Connecting the board to WiFi unlocks the network console, FTP file transfer, NTP time,
-and remote disk images over TNFS. All of it is optional — the server works fully over
-USB serial alone.
+Connecting the board to WiFi unlocks the network console, FTP and TNFS file transfer,
+NTP time, and remote disk images over TNFS. All of it is optional — the server works
+fully over USB serial alone, and each network service can be turned off on its own.
 
 ## WiFi (station mode)
 
@@ -171,6 +171,37 @@ transfer*:
 
 ![WinSCP — maximal number of transfers set to 1](images/ftp-winscp-transfers.png)
 
+## TNFS file server
+
+Alongside FTP, the board also runs a **read/write TNFS file server** on **UDP port
+16384**, serving the same SD card. It's a lighter-weight way to move `.dsk` images on and
+off the card than a full FTP client — useful from scripts or a small command-line tool.
+It is advertised over mDNS (`_tnfs._udp`) and needs nothing configured; it starts
+automatically when WiFi comes up (unless disabled — see
+[Turning services on and off](#turning-services-on-and-off) below).
+
+> **Don't confuse this with the [TNFS client](#remote-disk-images-over-tnfs) below.** The
+> *server* here lets a TNFS client on your computer read and write the board's SD card.
+> The *client* (`mount tnfs://…`, `copy tnfs://…`, `dir tnfs://…`) is the board reaching
+> *out* to a TNFS server elsewhere to serve a disk image. They are independent.
+
+Any TNFS client works. A convenient pair of Python tools from this project:
+
+- **[de-tnfs](https://github.com/deltecent/de-tnfs)** — a TNFS client, to browse and
+  transfer files to/from the board's card.
+- **[de-tnfsd](https://github.com/deltecent/de-tnfsd)** — a TNFS server for your
+  computer, which the board's TNFS *client* can `mount` / `copy` from.
+
+```
+$ tnfsls tnfs://FDC-SDS-ESP32.local/
+$ tnfscp game.dsk tnfs://FDC-SDS-ESP32.local/game.dsk     # upload to the card
+$ tnfscp tnfs://FDC-SDS-ESP32.local/cpm3.dsk cpm3.dsk     # download from the card
+```
+
+> **No password.** The TNFS server has no authentication — anyone who can reach the board
+> on UDP 16384 can read and write the card. On a public or untrusted network, turn it off
+> with `tnfsd off` (see below).
+
 ## Remote disk images over TNFS
 
 Instead of copying images to the SD card, you can serve them directly from a
@@ -205,3 +236,30 @@ verified against the bundled CA roots, and redirects are followed:
 FDC-SDS-ESP32> copy https://deramp.com/.../CPM22-8MBS-56K.DSK cpm22.dsk
 copied 8978432 bytes
 ```
+
+## Turning services on and off
+
+The three network services each enable or disable independently, and all three are **on
+by default**:
+
+| Command | Service | Port |
+| --- | --- | --- |
+| `telnetd` | Telnet console | TCP 23 |
+| `ftpd` | FTP server | TCP 21 |
+| `tnfsd` | TNFS file server | UDP 16384 |
+
+With no argument each shows its state; `on` / `off` changes it. The change is saved with
+`save` and **takes effect on the next `reboot`** (each service is started once at boot):
+
+```
+* FDC-SDS-ESP32> tnfsd off
+TNFS server disabled (save, then reboot to apply)
+* FDC-SDS-ESP32> save
+* FDC-SDS-ESP32> reboot
+```
+
+**None of these services use a password** — anyone who can reach the board can use them.
+On a public or untrusted network, turn off the ones you don't need (or disable WiFi
+entirely with `wifi off`). A disabled service is also dropped from the mDNS
+advertisement, so it isn't discoverable. The serial (USB) console is always available
+regardless of these settings.

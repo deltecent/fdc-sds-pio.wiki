@@ -44,6 +44,9 @@ invalid argument still prints a short `usage:` line.)
 | `hostname` | &nbsp; | `<name>` | Set the device / host name (also the prompt and mDNS name) |
 | `ftpuser` | &nbsp; | `<user>` | Set the FTP username |
 | `ftppass` | &nbsp; | `<pass>` | Set the FTP password |
+| `telnetd` | &nbsp; | `[on\|off]` | Show / enable / disable the Telnet console (:23); applies after `save` + `reboot` |
+| `ftpd` | &nbsp; | `[on\|off]` | Show / enable / disable the FTP server (:21); applies after `save` + `reboot` |
+| `tnfsd` | &nbsp; | `[on\|off]` | Show / enable / disable the TNFS file server (UDP :16384); applies after `save` + `reboot` |
 | `time` | `date` | &nbsp; | Show the current time (set over NTP when WiFi is up) |
 | `tz` | &nbsp; | `[zone]` | Show / set the timezone (`help tz` lists the US zones) |
 | `update` | &nbsp; | `[local\|ota]` | Firmware update status, or install from SD / network |
@@ -424,6 +427,7 @@ FDC+ baud: 403200
 Log level: warn
 Timezone:  PST8PDT
 FTP user:  fdc (password set)
+Services:  telnetd on, ftpd on, tnfsd on
 OTA repo:  deltecent/fdc-sds-pio
 
 -- WiFi --
@@ -495,6 +499,20 @@ FDC-SDS-ESP32> ftpuser patrick
 FTP username set to patrick (save; applies on next connect)
 FDC-SDS-ESP32> ftppass hunter2
 FTP password set (save; applies on next connect)
+```
+
+`telnetd`, `ftpd`, and `tnfsd` — enable or disable each network service on its own. With
+no argument each reports its state; `on` / `off` changes it. None of these services use a
+password, so turning off the ones you don't need is worthwhile on public or untrusted
+WiFi. The change is saved with `save` and takes effect on the next `reboot`:
+
+```
+FDC-SDS-ESP32> tnfsd
+TNFS server is enabled
+FDC-SDS-ESP32> ftpd off
+FTP server disabled (save, then reboot to apply)
+FDC-SDS-ESP32> telnetd off
+Telnet console disabled (save, then reboot to apply)
 ```
 
 ### Time

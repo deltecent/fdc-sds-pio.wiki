@@ -32,8 +32,8 @@ FDC-SDS-ESP32>
 ## 3. Connect to WiFi (optional)
 
 Connecting to WiFi lets you reach the command line over the network (Telnet/`nc`) and
-manage files over FTP. Once configured, the board only needs power — it no longer has
-to be tethered to your computer. Set the SSID and password:
+manage files over FTP or TNFS. Once configured, the board only needs power — it no longer
+has to be tethered to your computer. Set the SSID and password:
 
 ```
 FDC-SDS-ESP32> ssid MyNetwork

@@ -22,8 +22,12 @@ Altair's point of view, real Altair/Pertec drives appear attached.
 - **FDC+ serial protocol** (`STAT` / `READ` / `WRIT`), all FDC+ port speeds; the
   high-speed rate is 403200 baud.
 - **DOS-like command line** over USB serial and over the network (Telnet, port 23).
-- **WiFi station mode** with mDNS (`<hostname>.local`), NTP time sync, and an **FTP**
-  server for transferring disk images to and from the SD card.
+- **WiFi station mode** with mDNS (`<hostname>.local`), NTP time sync, an **FTP**
+  server, and a read/write **TNFS** file server for transferring disk images to and from
+  the SD card.
+- **Network services turn off independently** — the Telnet console, FTP, and the TNFS
+  server each enable/disable on their own (`telnetd` / `ftpd` / `tnfsd`); none use a
+  password, so switch off what you don't need on public WiFi.
 - **Firmware update** from the SD card *or* over the network (dual-OTA — a failed
   update never bricks the running firmware).
 - **Batch files** and an `autoexec.bat` that runs at boot.
@@ -46,6 +50,7 @@ the feature set:
 | Clock | NTP, UTC only | NTP with **timezone** support (`tz`) → correct local time |
 | FTP login | Hardcoded `fdc` / `fdc` | **Configurable** (`ftpuser` / `ftppass`); WPA2 required when a password is set |
 | Remote images | — | Mount & `copy` over **TNFS**; `copy` from an **`http(s)://`** URL |
+| File transfer to the card | FTP only | FTP **and** a read/write **TNFS file server** (UDP :16384); each service toggles on its own (`telnetd` / `ftpd` / `tnfsd`) |
 | SD layout | Flat root | **Subdirectories** (`mkdir` / `rmdir`, `dir` descends); self-contained, relocatable disk-set folders |
 | Diagnostics | `stats` | `diag` status report; statistics **split by transaction source** |
 | Code | `.ino` sketches, `int` offsets | Module split with headers, **32-bit** offsets / sizes |
@@ -66,8 +71,8 @@ cable. Null-modem cables and adapters are *not* required and will not work.
   connecting to the FDC+, and mounting disks.
 - **[Command Line Interface](Command-Line-Interface)** — the full command reference
   and batch files.
-- **[Networking](Networking)** — WiFi, network console, FTP, time/timezone, and
-  remote images over TNFS.
+- **[Networking](Networking)** — WiFi, network console, FTP, the TNFS file server,
+  time/timezone, and remote images over TNFS.
 - **[Firmware](Firmware)** — updating a running board, flashing a new/blank ESP32, and
   building from source.
 - **[Assembly](Assembly)** — bill of materials and build notes.

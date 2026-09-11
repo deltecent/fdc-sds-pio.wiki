@@ -37,8 +37,8 @@ install with 'update local' (SD) or 'update ota' (network)
 
 ### From the SD card
 
-Copy a new `firmware.bin` to the root of the SD card (over FTP, or on your computer),
-then:
+Copy a new `firmware.bin` to the root of the SD card (over FTP or TNFS, or on your
+computer), then:
 
 ```
 FDC-SDS-ESP32> update local
